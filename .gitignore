@@ -1,0 +1,32 @@
+# Confidential material: never commit
+private/
+data/private/
+
+# Real registration exports
+*.real.csv
+
+# Firebase
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+database-debug.log*
+pubsub-debug.log*
+*-service-account*.json
+serviceAccount*.json
+.runtimeconfig.json
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Environment and editor files
+.env
+.env.*
+.DS_Store
+.vscode/
+.idea/
+
+# Local briefing files for Claude Code (kept out of the public repo)
+CLAUDE.md
+KICKOFF_PROMPT.md
