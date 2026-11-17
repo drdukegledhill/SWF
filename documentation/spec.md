@@ -87,10 +87,10 @@ Requirements are numbered so they can be referenced in issues, commits and test 
 - **S1** Log in once per device with a steward account tied to one contest; the session lasts all evening.
 - **S2** Each device is set to a role: Booking-in, Stage, or Both (for contests with one steward).
 - **S3** Scanning opens the rear camera, with a torch toggle for evening light, and reads a code within 2 seconds.
-- **S4** A Booking-in scan checks the band in as waiting. A Stage scan marks it as playing. On a Both device, the band's current state decides which.
+- **S4** A Booking-in scan checks the band in as waiting. A Stage scan marks it as playing. On a Both device, the band's current state decides which. Booking-in warns, without blocking, when the band's section is not eligible for that contest (for example a championship band at Friezland).
 - **S5** Every scan shows a large coloured confirmation with the band name and queue position, plus a 30-second undo.
 - **S6** Starting a band automatically marks the previous playing band as played.
-- **S7** A scan that makes no sense (already played, not checked in) shows the band's status and changes nothing.
+- **S7** A scan that makes no sense (such as a band that has already played) shows the band's status and changes nothing. The exception is a Stage scan of a band this device has not seen booked in: because the booking-in phone may simply not have synced yet, the steward sees a clear warning and can start the band anyway, and the two records merge when they sync.
 - **S8** Manual search by band name or ID, for a flat phone or a code that will not scan.
 - **S9** Queue list in playing order, with actions: send to back, withdraw, correct a time.
 - **S10** Contest buttons: open booking-in, close booking-in, end of contest (marks the last band as played).
@@ -130,23 +130,26 @@ estimated wait = W × T
 - Intervals over 30 minutes (a break or a delay) are ignored.
 - The estimate is rounded to the nearest 5 minutes and shown as, for example, "about 35 min".
 
-The figures are recalculated on the steward's device after each scan and written to the contest's public summary.
+The figures are recalculated by a Cloud Function whenever an entry at that contest changes, and written to the contest's public summary (see Data model). Turnaround uses the device times recorded at each stage scan, so scans that sync late still give the right intervals.
 
 ## Data model
 
-Six Firestore collections; only `public` is readable without logging in.
+Seven Firestore collections; only `public` is readable without logging in.
 
 | Collection | One document per | Key fields | Readable by |
 | --- | --- | --- | --- |
 | `bands/{bandId}` | Registered band | name, section, youth, sourceId | Stewards, admin |
-| `contests/{contestId}` | Contest | name, status (not open, open, closed, ended), lastBookingIn | Stewards, admin |
-| `contests/{contestId}/entries/{bandId}` | Band at a contest | order, status (waiting, playing, played, withdrawn), checkedInAt, startedAt, playedAt, deviceTimes, stewardId | That contest's stewards, admin |
-| `public/{contestId}` | Contest | waiting, turnaroundMins, estWaitMins, status, updatedAt | Everyone |
-| `stewards/{uid}` | Steward login | contestId, role | Admin |
+| `contests/{contestId}` | Contest | name, status (not open, open, closed, ended), lastBookingIn, eligibleSections | Stewards, admin |
+| `contests/{contestId}/entries/{bandId}` | Band at a contest | checkedInAt, startedAt, playedAt, withdrawnAt, queueKey, a device time and steward ID for each event | That contest's stewards, admin |
+| `public/{contestId}` | Contest | waiting, turnaroundMins, estWaitMins, status, updatedAt | Everyone; written only by the summary function |
+| `stewards/{uid}` | Steward login | contestId | That steward, admin |
+| `admins/{uid}` | Admin login | (presence marks an admin) | Admin |
 | `audit/{id}` | Change | who, what, when, before, after | Admin |
 
-- **QR content** is the band ID with a check character, for example `WF27-042-K`, never the band name. Names with accents or apostrophes (such as Bürgermusik Lucerne or Besses Boys' Band) cause matching errors, and IDs survive renames.
-- **The public summary** is maintained by the steward devices. Booking-in scans change `waiting` with atomic increments, which work offline. Stage scans also update `turnaroundMins` and `estWaitMins`.
+- **QR content** is the band ID with a check character, for example `WF27-042-K`, never the band name. Names with accents or apostrophes (such as Bürgermusik Lucerne or Besses Boys' Band) cause matching errors, and IDs survive renames. The app assigns band IDs itself and generates the QR codes from the admin view (A2).
+- **Entry status is derived, never stored.** Each event has its own field, written by whichever device saw it, and the status (waiting, playing, played, withdrawn) is worked out from which fields are set. Two phones syncing in either order therefore cannot overwrite each other's work, as a single shared status field would.
+- **Queue order comes from `queueKey`**, which is the booking-in device time, so no shared counter (and no transaction) is needed. "Send to back" sets it to the current time.
+- **The public summary is written only by a Cloud Function**, which recomputes a contest's counts and wait from its entries whenever one changes. Steward devices never write to `public`, so the counts cannot drift through undo, corrections or late syncs, and no steward account can put anything into world-readable data. The device role (Booking-in, Stage, Both) is a setting on each phone, not part of the steward account.
 - **Keying entries by band ID** means a band can appear only once per contest.
 
 ### Registration data sources
@@ -155,10 +158,10 @@ Band data comes from the Google Sheet today, but the organisers may move to Civi
 
 - **CSV import, not a live link.** The admin exports a CSV from whichever system holds the registrations and imports it. The app never connects to Google Sheets or CiviCRM directly: a static site cannot keep an API key secret, so a live link would expose the whole contact database.
 - **Column mapping.** On import, the admin matches the file's columns to the four fields the app needs: source ID, name, section, youth flag. Every other column is ignored and never stored. The mapping is saved, so later imports from the same system need no setup.
-- **Stable IDs.** The source ID is the record's ID in the master system: a reference or row ID in the sheet, or the contact ID (or a custom Whit Friday ID field) in CiviCRM. The band ID in the QR code is built from it, so exports join straight back to the source.
+- **Stable IDs.** The source ID is the record's ID in the master system: a reference or row ID in the sheet, or the contact ID (or a custom Whit Friday ID field) in CiviCRM. The app assigns its own band ID on first import and stores the source ID alongside it, and exports include both so they join straight back to the source.
 - **Re-imports update, never duplicate.** Importing again matches on source ID, updates names and sections, and adds new bands; existing QR codes stay valid.
 - **Validation before saving.** The import shows a preview and flags missing IDs, duplicate IDs and unknown sections before anything is written.
-- **Switching systems.** If the organisers move from the sheet to CiviCRM after codes have been issued, a one-off mapping file links old IDs to new ones, so issued QR codes keep working.
+- **Switching systems.** If the organisers move from the sheet to CiviCRM after codes have been issued, a one-off mapping file updates each band's source ID. Band IDs, and therefore issued QR codes, do not change.
 
 Sample files in both shapes, with fictional bands, are in `data/sample/`.
 
@@ -169,7 +172,7 @@ Part of the contest's character is that nobody knows who is coming to each villa
 - **Security rules enforce the split.** Anyone can read `public/*`; nothing else is readable without a login. Hiding names in the page alone is not enough, because browser developer tools show everything downloaded.
 - **Stewards see only their own contest.** Rules check the contest in `stewards/{uid}`, so a Delph steward cannot read Dobcross's queue.
 - **Minimal personal data.** The app holds band ID, name, section and youth flag only. Contact details and BOPA figures (under-16 players and chaperones) stay in the organisers' registration system and are joined by band ID on export. The Area organiser remains data controller.
-- **The repository is public.** Free GitHub Pages sites are served from public repositories, so no band data, passwords or internal planning documents go in the repo. Firebase's web config is public by design; the security rules protect the data.
+- **Treat the repository as public.** It is private for now, with Pages served through a GitHub Pro account, but it may be made public, and the Pages site itself is public either way. No band data, passwords or internal planning documents go in the repo. Firebase's web config is public by design; the security rules protect the data.
 - **Region:** Firestore in `europe-west2` (London).
 - **Retention:** entries are deleted once results are final, with only the exports kept (period to agree).
 
@@ -179,8 +182,9 @@ Signal is poor at some contest sites and venue wifi was unreliable in 2026, so t
 
 - **Scans queue on the phone.** Firestore offline persistence stores each scan and syncs it when signal returns.
 - **Device time is kept.** Each scan records the phone's own time as well as the server's, so order and turnaround stay correct when scans sync late.
-- **No offline-fragile writes.** Counts use atomic increments; Firestore transactions fail offline and are avoided on the scan path.
-- **No install.** The steward view runs in the phone browser on Android and iPhone, and can be added to the home screen.
+- **No offline-fragile writes.** Each scan is a plain merge write to the band's entry; any counter uses atomic increments. Firestore transactions fail offline and are avoided on the scan path.
+- **The page itself loads offline.** A service worker caches the steward page, its scripts and the Firebase SDK, so a phone that reloads the page with no signal still gets a working app rather than a blank screen.
+- **No install.** The steward view runs in the phone browser on Android and iPhone, and can be added to the home screen. Nothing needs installing on the phone, including during development.
 - **Power.** Each contest has a battery pack for its steward phones.
 - **Paper fallback at every contest.** A printed band list with booking-in and start columns, entered later through S12. The organisers want this regardless, and it doubles as the audit trail.
 - **Signal boosters** are being investigated separately by the organisers.
@@ -199,13 +203,13 @@ flowchart LR
     end
     steward[Steward phones: scan, queue list, own contest only] -->|scans| priv
     admin[Admin laptop: import, QR codes, corrections, exports] <--> priv
-    priv -->|counts only| pub
+    priv -->|summary function: counts only| pub
     pub -->|live| wp[Bands Waiting page: WordPress iframe on bands' phones]
     pub -->|live| tv[Contest screens: large type, landscape]
 ```
 
-- **GitHub Pages:** one repository, four static pages (`steward.html`, `admin.html`, `embed.html`, `screen.html`), plain HTML and JavaScript with the Firebase web SDK.
-- **Firebase:** Firestore and Authentication, one email-and-password account per steward device. Blaze pay-as-you-go plan with a budget alert at £10.
+- **GitHub Pages:** one repository, four static pages (`steward.html`, `admin.html`, `embed.html`, `screen.html`), plain HTML and JavaScript with the Firebase web SDK, served from the repository's `docs/` folder. The project documentation lives in `documentation/` so that it is not published as part of the site.
+- **Firebase:** Firestore, Authentication and one Cloud Function (the public summary), with one email-and-password account per steward device. Blaze pay-as-you-go plan with a budget alert at £10. A budget alert only sends a warning and does not cap spending, so an automatic shut-off is worth adding before the live night.
 - **WordPress:** a Custom HTML block on the existing Bands Waiting page holds an iframe of `embed.html`, which reports its height so it fits phones without double scrollbars. Adding it needs WordPress admin rights. See `documentation/wordpress-embed.md`.
 - **Address:** a subdomain through a CNAME record if 20i's DNS settings allow it; otherwise the github.io address, which visitors never see inside the iframe.
 - **Cost:** dominated by public reads, since each summary change costs one read per open viewer. 1,000 viewers and 1,500 updates is about 1.5 million reads, roughly £1 (estimate, to confirm in trials).
