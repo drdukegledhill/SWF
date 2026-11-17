@@ -4,8 +4,8 @@ A live "bands waiting" table for the Saddleworth and Oldham Whit Friday Brass Ba
 
 The public view shows counts only, never band names or where any band is.
 
-- Specification: [docs/spec.md](docs/spec.md)
-- Decisions and open questions: [docs/decisions.md](docs/decisions.md)
+- Specification: [documentation/spec.md](documentation/spec.md)
+- Decisions and open questions: [documentation/decisions.md](documentation/decisions.md)
 
 Built with static pages on GitHub Pages and Firebase (Firestore and Authentication).
 

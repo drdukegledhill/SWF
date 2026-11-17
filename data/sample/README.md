@@ -1,6 +1,6 @@
 # Sample band data
 
-Both files list the same 24 **fictional** bands, exported in two different shapes, to test the column-mapping import (requirement A1 and the Registration data sources section of `docs/spec.md`).
+Both files list the same 24 **fictional** bands, exported in two different shapes, to test the column-mapping import (requirement A1 and the Registration data sources section of `documentation/spec.md`).
 
 | File | Imitates | ID column | Name | Section | Youth flag |
 | --- | --- | --- | --- | --- | --- |

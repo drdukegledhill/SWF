@@ -1,6 +1,6 @@
 # Decisions, organiser input and open questions
 
-This records what was settled while planning the system (October and November 2026), the reasoning behind it, and what is still open. The specification in `docs/spec.md` reflects these decisions; this file explains why.
+This records what was settled while planning the system (October and November 2026), the reasoning behind it, and what is still open. The specification in `documentation/spec.md` reflects these decisions; this file explains why.
 
 ## Settled decisions
 
@@ -18,7 +18,7 @@ This records what was settled while planning the system (October and November 20
 | D10 | **Offline first, with a paper fallback always.** | Signal is poor at some sites and venue wifi was unreliable in 2026. The organiser always keeps a paper fallback and said it would be "very messy if the technology failed". Paper records are entered afterwards (S12). |
 | D11 | **Minimal personal data in the app:** band ID, name, section and youth flag only. | Contact details and BOPA figures (under-16 players and chaperones) stay in the organisers' registration system, joined by band ID on export. The Area organiser is data controller and agreed no public personal information. |
 | D12 | **Registration data arrives by CSV import with column mapping**, from Google Sheets now or CiviCRM later. Never a live API link. | The organiser told us on 11 October 2026 that they are considering CiviCRM to manage contacts and GDPR. A static site cannot keep an API key secret, so a live link would expose the contact database. Column mapping lets either source work without code changes. |
-| D13 | **The public view is embedded by iframe** in the existing WordPress Bands Waiting page. | Keeps the same URL bands already know, and keeps our code separate from the organisers' site. Details in `docs/wordpress-embed.md`. |
+| D13 | **The public view is embedded by iframe** in the existing WordPress Bands Waiting page. | Keeps the same URL bands already know, and keeps our code separate from the organisers' site. Details in `documentation/wordpress-embed.md`. |
 | D14 | **A subdomain needs a DNS CNAME record, not 20i's subdomain tool.** | The organiser checked 20i: on the managed WordPress plan, subdomains created through the hosting panel must point at the WordPress installation. A CNAME in the DNS settings is what GitHub Pages needs. If that is not possible, the github.io address works, as visitors never see it inside the iframe. |
 | D15 | **The repository is public, with nothing confidential in it.** | Free GitHub Pages needs a public repo. Band data, credentials and the organiser's email stay out (see `private/` in `.gitignore`). |
 | D16 | **Exports must be trustworthy enough to rely on.** | The organiser said that if they are to rely on the system they need to trust it, and must be able to print or download a list of all registered bands at the end of the evening. |

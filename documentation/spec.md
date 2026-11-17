@@ -44,7 +44,7 @@ The priority, in the organisers' words, is helping bands avoid queues; better re
 - GPS or coach tracking, or dedicated scanning hardware.
 - Logins for bands.
 - Replacing pre-registration: the organisers' registration system (a Google Sheet now, possibly CiviCRM later) stays the master record.
-- Recording march titles (possible later; see `docs/decisions.md`).
+- Recording march titles (possible later; see `documentation/decisions.md`).
 
 ## Users and views
 
@@ -206,7 +206,7 @@ flowchart LR
 
 - **GitHub Pages:** one repository, four static pages (`steward.html`, `admin.html`, `embed.html`, `screen.html`), plain HTML and JavaScript with the Firebase web SDK.
 - **Firebase:** Firestore and Authentication, one email-and-password account per steward device. Blaze pay-as-you-go plan with a budget alert at £10.
-- **WordPress:** a Custom HTML block on the existing Bands Waiting page holds an iframe of `embed.html`, which reports its height so it fits phones without double scrollbars. Adding it needs WordPress admin rights. See `docs/wordpress-embed.md`.
+- **WordPress:** a Custom HTML block on the existing Bands Waiting page holds an iframe of `embed.html`, which reports its height so it fits phones without double scrollbars. Adding it needs WordPress admin rights. See `documentation/wordpress-embed.md`.
 - **Address:** a subdomain through a CNAME record if 20i's DNS settings allow it; otherwise the github.io address, which visitors never see inside the iframe.
 - **Cost:** dominated by public reads, since each summary change costs one read per open viewer. 1,000 viewers and 1,500 updates is about 1.5 million reads, roughly £1 (estimate, to confirm in trials).
 
