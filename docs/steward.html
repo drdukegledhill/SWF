@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b5cad">
+  <title>Steward · Whit Friday Live Queue</title>
+  <link rel="stylesheet" href="css/base.css">
+  <style>
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+      padding: 0.6rem 1rem; background: var(--accent); color: var(--accent-text);
+    }
+    .topbar .where { font-weight: 700; font-size: 1.15rem; line-height: 1.2; }
+    .topbar .role { display: block; font-weight: 400; font-size: 0.85rem; }
+    .conn { font-size: 0.85rem; font-weight: 600; text-align: right; }
+    .conn::before { content: ''; display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%; background: currentColor; margin-right: 0.35em; }
+    .conn.offline { background: #fff3c4; color: #5c3d00; padding: 0.15rem 0.4rem; border-radius: 0.3rem; }
+
+    form label { display: block; font-weight: 600; margin: 0.75rem 0 0.25rem; }
+    input[type=email], input[type=password], input[type=search] {
+      font: inherit; width: 100%; min-height: 3rem; padding: 0.5rem 0.75rem;
+      border: 2px solid var(--line); border-radius: 0.5rem; background: var(--bg); color: var(--text);
+    }
+    input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+    .error-text { color: var(--bad-text); font-weight: 600; min-height: 1.5em; margin-top: 0.5rem; }
+    .stack { display: grid; gap: 0.75rem; }
+    .stack button { width: 100%; min-height: 3.5rem; font-size: 1.1rem; }
+    button.secondary { background: transparent; color: var(--text); border: 2px solid var(--line); }
+    button[disabled] { opacity: 0.55; cursor: not-allowed; }
+    .hint { font-size: 0.9rem; }
+
+    .result { border: 3px solid currentColor; border-radius: 0.75rem; padding: 0.9rem 1rem; margin: 0 0 1rem; }
+    .result.ok { background: var(--ok-bg); color: var(--ok-text); }
+    .result.bad { background: var(--bad-bg); color: var(--bad-text); }
+    .result.warn, .result.info { background: var(--warn-bg); color: var(--warn-text); }
+    .result-title { font-size: 1.5rem; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 0.5rem; }
+    .result .icon {
+      display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
+      border: 3px solid currentColor; flex: none; font-size: 1.1rem; line-height: 1;
+    }
+    .result-name { font-size: 1.6rem; font-weight: 700; margin: 0.35rem 0 0; line-height: 1.2; }
+    .result-detail { margin: 0.35rem 0 0; font-size: 1.05rem; }
+    .result-actions { display: flex; gap: 0.75rem; margin-top: 0.75rem; flex-wrap: wrap; }
+    .result-actions button { flex: 1 1 8rem; min-height: 3.25rem; }
+    .result .result-actions button.secondary { color: inherit; border-color: currentColor; }
+
+    .viewer { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #000; border-radius: 0.6rem; overflow: hidden; display: none; }
+    .viewer.on { display: block; }
+    .viewer video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .viewer .frame { position: absolute; inset: 18% 22%; border: 4px solid #fff; border-radius: 0.75rem; box-shadow: 0 0 0 100vmax rgba(0,0,0,0.3); }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 0.75rem 0; }
+    .controls button { min-height: 3.5rem; font-size: 1.05rem; }
+    .controls .wide { grid-column: 1 / -1; }
+    .controls:has(#torch[hidden]) #open-search { grid-column: 1 / -1; }
+    button[aria-pressed="true"] { outline: 3px solid var(--text); }
+    .queue { font-size: 1.1rem; font-weight: 700; margin: 0.5rem 0; }
+    .menu { display: flex; gap: 0.75rem; margin-top: 1.5rem; flex-wrap: wrap; }
+    .menu button { flex: 1 1 9rem; }
+
+    .search-panel { position: fixed; inset: 0; background: var(--bg); padding: 1rem; overflow-y: auto; z-index: 10; }
+    .search-panel .bar { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem; }
+    .search-panel .bar input { flex: 1; }
+    .search-hit {
+      display: block; width: 100%; text-align: left; margin: 0 0 0.5rem; padding: 0.75rem 1rem;
+      background: transparent; color: var(--text); border: 2px solid var(--line); border-radius: 0.5rem;
+    }
+    .hit-name { display: block; font-size: 1.15rem; }
+    .hit-meta { display: block; font-weight: 400; color: var(--muted); font-size: 0.9rem; }
+
+    :root { --warn-bg: #fff3c4; --warn-text: #5c3d00; }
+    @media (prefers-color-scheme: dark) { :root { --warn-bg: #3d2f00; --warn-text: #ffe08a; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="where"><span id="contest-name">Whit Friday steward</span><span class="role" id="role-name"></span></div>
+    <div id="conn" class="conn" role="status"></div>
+  </header>
+
+  <main>
+    <section id="signin" hidden>
+      <h1>Steward login</h1>
+      <p>Use the steward email and password the organiser gave you for this phone. You only need to do this once.</p>
+      <form id="signin-form" autocomplete="on">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <p id="signin-error" class="error-text" role="alert"></p>
+        <div class="stack"><button id="signin-button" type="submit">Log in</button></div>
+      </form>
+    </section>
+
+    <section id="role" hidden>
+      <h1>What is this phone for?</h1>
+      <p>Choose where this phone is used tonight. You can change it later.</p>
+      <div class="stack">
+        <button type="button" data-role="booking">Booking-in</button>
+        <button type="button" class="secondary" disabled>Stage (not ready yet)</button>
+        <button type="button" class="secondary" disabled>Booking-in and stage (not ready yet)</button>
+      </div>
+      <p class="hint muted">Stage scanning is still being built.</p>
+    </section>
+
+    <section id="work" hidden>
+      <div id="result" class="result" role="status" aria-live="assertive" hidden></div>
+
+      <div id="viewer" class="viewer"><video id="video" playsinline muted></video><div class="frame"></div></div>
+      <div class="controls">
+        <button type="button" id="camera" class="wide">Start camera</button>
+        <button type="button" id="open-search" class="secondary">Search by name</button>
+        <button type="button" id="torch" class="secondary" aria-pressed="false" hidden>Torch: off</button>
+      </div>
+      <p class="queue" id="queue-count"></p>
+
+      <div class="menu">
+        <button type="button" id="change-role" class="secondary">Change phone role</button>
+        <button type="button" id="sign-out" class="secondary">Log out</button>
+      </div>
+
+      <div id="search" class="search-panel" hidden>
+        <div class="bar">
+          <input id="search-input" type="search" placeholder="Band name or code" aria-label="Band name or code" autocomplete="off" enterkeyhint="search">
+          <button type="button" id="close-search" class="secondary">Close</button>
+        </div>
+        <div id="search-results"></div>
+        <p id="search-empty" class="muted" hidden>No band matches that. Check the spelling, or try part of the name.</p>
+      </div>
+    </section>
+
+    <section id="problem" hidden>
+      <h1>Something needs fixing</h1>
+      <p id="problem-text"></p>
+      <div class="stack"><button type="button" id="problem-sign-out" class="secondary">Log out</button></div>
+    </section>
+  </main>
+  <footer class="copyright">&copy; <a href="https://drduke.uk">Duke Gledhill</a> 2026</footer>
+
+  <script type="module">
+    import { init } from './js/steward.js';
+    init();
+  </script>
+</body>
+</html>

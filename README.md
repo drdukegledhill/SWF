@@ -33,13 +33,17 @@ In a second terminal, load the fictional sample bands and the 11 contests into t
 npm run seed
 ```
 
+This also creates test logins in the Auth emulator: `<contest ID>@stewards.test` (for example `delph@stewards.test`) is a steward for that contest, and `admin@stewards.test` is the admin. They all use the test password in `tools/seed.js`, and exist only in the emulator. Open http://127.0.0.1:5050/steward.html to try booking-in.
+
+The summary Cloud Function runs in the Functions emulator. It recomputes a contest's public figures whenever an entry or the contest changes, and keeps the audit log. Its code is in `functions/`, which carries copies of two modules from `docs/js/core/`. After changing `entries.js` or `summary.js`, run `npm run functions:sync`; a unit test fails if the copies drift.
+
 Run the tests:
 
 ```bash
 npm test
 ```
 
-This runs the unit tests and then the security rules tests. The rules tests start their own Firestore emulator on port 8180 (configured in `firebase.test.json`), so they can run while the development emulators are up and never touch the seeded data. To run only one set, use `npm run test:unit` or `npm run test:rules`.
+This runs the unit tests, the security rules tests and the summary function tests. The rules tests start their own Firestore emulator on port 8180 (configured in `firebase.test.json`), so they can run while the development emulators are up and never touch the seeded data. The function tests do the same on ports 8180 and 5101. To run only one set, use `npm run test:unit`, `npm run test:rules` or `npm run test:functions`.
 
 The rules tests are the proof that band-level data cannot be reached from the public side. They play a signed-out visitor, a signed-in user with no role, a steward at each of two contests and an admin, and finish with a leak check that gathers everything a visitor can read after a simulated evening of scans and searches it for band names and IDs. Keep them passing, and add a test with every rules change.
 
@@ -51,9 +55,11 @@ Pages served from anywhere other than `localhost` use the trial project `swftria
 npm run deploy:rules:trial
 ```
 
-This runs the rules tests first and deploys nothing if any fail.
+This runs the rules tests first and deploys nothing if any fail. To deploy the rules and the summary function together, which needs the trial project on the Blaze plan, run `npm run deploy:trial`; it runs every test first.
 
-Until the summary function exists, `npm run trial:public` fills the trial project's public summaries with made-up figures (counts only), and `npm run trial:public -- bump` changes two of them so you can watch a phone update. It needs the trial project's service-account key, from the Firebase console under Project settings, Service accounts, saved as `~/.config/swf/swftrial-admin.json`. Keep that file outside the repository: it gives full access to the trial project.
+`npm run trial:seed` loads the fictional sample bands, opens the 11 contests and creates a steward login per contest plus an admin login. New passwords go to `~/.config/swf/trial-logins.txt`, never into the repository. Existing logins are left alone, so phones stay logged in.
+
+Until the summary function is deployed to the trial project, `npm run trial:public` fills the trial project's public summaries with made-up figures (counts only), and `npm run trial:public -- bump` changes two of them so you can watch a phone update. It needs the trial project's service-account key, from the Firebase console under Project settings, Service accounts, saved as `~/.config/swf/swftrial-admin.json`. Keep that file outside the repository: it gives full access to the trial project.
 
 ### Trying the scanner
 
