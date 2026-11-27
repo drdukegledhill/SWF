@@ -8,15 +8,12 @@
 // refuses to run unless it is pointed at the emulator and at a demo-
 // project. It can never write to a real Firebase project.
 
-import { readFile } from 'node:fs/promises';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
-import { parseCsvWithHeaders } from '../docs/js/core/csv.js';
-import { makeBandId } from '../docs/js/core/band-id.js';
 import { CONTESTS } from '../docs/js/core/contests.js';
+import { loadSampleBands } from './sample-bands.js';
 
 const PROJECT_ID = 'demo-whitfriday';
-const YEAR = 2027;
 
 process.env.FIRESTORE_EMULATOR_HOST ??= '127.0.0.1:8080';
 if (!PROJECT_ID.startsWith('demo-')) {
@@ -26,18 +23,7 @@ if (!PROJECT_ID.startsWith('demo-')) {
 const app = initializeApp({ projectId: PROJECT_ID });
 const db = getFirestore(app);
 
-const csv = await readFile(new URL('../data/sample/bands-google-sheet.csv', import.meta.url), 'utf8');
-const { records } = parseCsvWithHeaders(csv);
-
-// Only the four fields the app is allowed to hold are copied across;
-// contact details and BOPA figures in the sample file are left behind.
-const bands = records.map((r, i) => ({
-  id: makeBandId(YEAR, i + 1),
-  name: r['Band name'],
-  section: r['Section'],
-  youth: r['Youth'].toLowerCase() === 'yes',
-  sourceId: r['Ref'],
-}));
+const bands = await loadSampleBands();
 
 const batch = db.batch();
 for (const { id, ...band } of bands) {

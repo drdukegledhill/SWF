@@ -33,3 +33,6 @@ KICKOFF_PROMPT.md
 
 # Local emulator data (exported on exit)
 emulator-data/
+
+# Generated sample QR code sheet (npm run sample-codes)
+data/sample/qr-codes.html

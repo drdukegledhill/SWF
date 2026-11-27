@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Scan test · Whit Friday Live Queue</title>
+  <link rel="stylesheet" href="css/base.css">
+  <style>
+    .viewer {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #000;
+      border-radius: 0.5rem;
+      overflow: hidden;
+      margin: 0.75rem 0;
+    }
+    .viewer video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .viewer .frame {
+      position: absolute;
+      inset: 18% 22%;
+      border: 4px solid #fff;
+      border-radius: 0.75rem;
+      box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+    .viewer .idle {
+      position: absolute; inset: 0;
+      display: grid; place-items: center;
+      color: #fff; padding: 1rem; text-align: center;
+    }
+    .controls { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .controls button { flex: 1 1 10rem; }
+    button.secondary { background: transparent; color: var(--text); border: 2px solid var(--line); }
+    button[aria-pressed="true"] { outline: 3px solid var(--text); }
+    .read { font-size: 1.15rem; }
+    .read strong { display: block; font-size: 2rem; letter-spacing: 0.04em; }
+    ol.log { padding-left: 1.4rem; margin: 0; }
+    ol.log li { margin: 0.2rem 0; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Scan test</h1>
+    <p class="muted">A test of the camera and QR reading only. Nothing is saved, and no band data is used.</p>
+
+    <div class="viewer">
+      <video id="video" playsinline muted></video>
+      <div class="frame" hidden id="frame"></div>
+      <div class="idle" id="idle"><p>Press <em>Start scanning</em>, then hold a sample code inside the frame.</p></div>
+    </div>
+
+    <div class="controls">
+      <button type="button" id="start">Start scanning</button>
+      <button type="button" id="torch" class="secondary" aria-pressed="false" disabled>Torch: off</button>
+    </div>
+
+    <div id="result" class="status read" role="status" aria-live="assertive"></div>
+
+    <h2>This test</h2>
+    <dl class="facts">
+      <dt>QR reader</dt><dd id="kind">Not started</dd>
+      <dt>Torch</dt><dd id="torch-state">Not started</dd>
+      <dt>First read after</dt><dd id="first-read">Not yet</dd>
+      <dt>Codes read</dt><dd id="count">0</dd>
+    </dl>
+
+    <h2>Recent reads</h2>
+    <ol class="log" id="log" reversed></ol>
+    <p><a href="./">Back to the device check</a></p>
+  </main>
+  <footer class="copyright">&copy; <a href="https://drduke.uk">Duke Gledhill</a> 2026</footer>
+
+  <script type="module">
+    import { startScanner } from './js/scanner.js';
+    import { normaliseBandId } from './js/core/band-id.js';
+
+    const $ = (id) => document.getElementById(id);
+    const video = $('video');
+    const startBtn = $('start');
+    const torchBtn = $('torch');
+    const result = $('result');
+
+    let scanner = null;
+    let startedAt = 0;
+    let count = 0;
+    let torchOn = false;
+
+    function showResult(text) {
+      const id = normaliseBandId(text);
+      result.className = `status read ${id ? 'ok' : 'bad'}`;
+      result.replaceChildren();
+      const label = document.createElement('span');
+      const value = document.createElement('strong');
+      if (id) {
+        label.textContent = 'Valid band ID';
+        value.textContent = id;
+      } else {
+        label.textContent = 'Not a band ID. This code would be refused:';
+        value.textContent = text.length > 40 ? `${text.slice(0, 40)}…` : text;
+      }
+      result.append(label, value);
+
+      const li = document.createElement('li');
+      li.textContent = `${new Date().toLocaleTimeString('en-GB')}  ${id ? `${id} (valid)` : `${text} (refused)`}`;
+      $('log').prepend(li);
+      while ($('log').children.length > 8) $('log').lastElementChild.remove();
+
+      count += 1;
+      $('count').textContent = String(count);
+      if (count === 1) {
+        $('first-read').textContent = `${((performance.now() - startedAt) / 1000).toFixed(1)} seconds`;
+      }
+      navigator.vibrate?.(id ? 80 : [60, 60, 60]);
+    }
+
+    async function start() {
+      startBtn.disabled = true;
+      startBtn.textContent = 'Starting…';
+      $('kind').textContent = 'Loading';
+      try {
+        startedAt = performance.now();
+        scanner = await startScanner(video, showResult);
+        $('idle').hidden = true;
+        $('frame').hidden = false;
+        $('kind').textContent = scanner.kind === 'built in' ? 'Built into this browser' : 'Polyfill (ZXing)';
+        $('torch-state').textContent = scanner.torchAvailable ? 'Available, off' : 'Not available in this browser';
+        torchBtn.disabled = !scanner.torchAvailable;
+        startBtn.textContent = 'Stop scanning';
+      } catch (err) {
+        $('kind').textContent = 'Not started';
+        result.className = 'status read bad';
+        result.textContent = err.name === 'NotAllowedError'
+          ? 'The camera is blocked. Allow camera access for this site in the browser settings, then try again.'
+          : `The camera could not start: ${err.name}. ${err.message}`;
+        startBtn.textContent = 'Start scanning';
+      }
+      startBtn.disabled = false;
+    }
+
+    function stop() {
+      scanner?.stop();
+      scanner = null;
+      torchOn = false;
+      torchBtn.disabled = true;
+      torchBtn.textContent = 'Torch: off';
+      torchBtn.setAttribute('aria-pressed', 'false');
+      $('idle').hidden = false;
+      $('frame').hidden = true;
+      startBtn.textContent = 'Start scanning';
+    }
+
+    startBtn.addEventListener('click', () => (scanner ? stop() : start()));
+
+    torchBtn.addEventListener('click', async () => {
+      if (!scanner) return;
+      const want = !torchOn;
+      const worked = await scanner.setTorch(want);
+      if (worked) {
+        torchOn = want;
+        $('torch-state').textContent = `Working, ${torchOn ? 'on' : 'off'}`;
+      } else {
+        $('torch-state').textContent = `The browser refused to turn it ${want ? 'on' : 'off'}`;
+      }
+      torchBtn.textContent = `Torch: ${torchOn ? 'on' : 'off'}`;
+      torchBtn.setAttribute('aria-pressed', String(torchOn));
+    });
+  </script>
+</body>
+</html>

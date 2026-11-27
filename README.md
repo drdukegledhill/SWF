@@ -39,6 +39,20 @@ Run the tests:
 npm test
 ```
 
+This runs the unit tests and then the security rules tests. The rules tests start their own Firestore emulator on port 8180 (configured in `firebase.test.json`), so they can run while the development emulators are up and never touch the seeded data. To run only one set, use `npm run test:unit` or `npm run test:rules`.
+
+The rules tests are the proof that band-level data cannot be reached from the public side. They play a signed-out visitor, a signed-in user with no role, a steward at each of two contests and an admin, and finish with a leak check that gathers everything a visitor can read after a simulated evening of scans and searches it for band names and IDs. Keep them passing, and add a test with every rules change.
+
+### Trying the scanner
+
+`docs/scan-test.html` reads QR codes with the rear camera and tries the torch, without saving anything. To make a sheet of sample codes for the fictional bands, run:
+
+```bash
+npm run sample-codes
+```
+
+Then print `data/sample/qr-codes.html`, or show it on a laptop screen, and scan it with a phone at https://drduke.uk/SWF/scan-test.html. The last two codes on the sheet must be refused.
+
 The emulators use the project ID `demo-whitfriday`, which Firebase treats as a local-only demo project: nothing can reach a real Firebase project, and no login is needed. On phones, testing uses the GitHub Pages build against a separate trial Firebase project, because the camera needs HTTPS.
 
 If the project folder is on a network share, keep `node_modules` on local disk (for example as a symlink), because installing thousands of small files over the network is very slow.
