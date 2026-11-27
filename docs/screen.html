@@ -48,7 +48,9 @@
     .stale-note { display: block; color: var(--warn-text); font-weight: 700; }
 
     .error { color: var(--offline); font-weight: 700; margin-bottom: 1vh; }
-    footer { color: var(--muted); font-size: 0.75rem; margin-top: 1vh; }
+    footer { display: flex; justify-content: space-between; gap: 2rem; color: var(--muted); font-size: 0.75rem; margin-top: 1vh; }
+    footer .copyright { white-space: nowrap; }
+    footer a { color: inherit; }
   </style>
 </head>
 <body>
@@ -67,7 +69,10 @@
     </thead>
     <tbody id="rows"></tbody>
   </table>
-  <footer>Waits are estimated from how quickly bands have been playing at each contest. This screen updates by itself.</footer>
+  <footer>
+    <span>Waits are estimated from how quickly bands have been playing at each contest. This screen updates by itself.</span>
+    <span class="copyright">&copy; <a href="https://drduke.uk">Duke Gledhill</a> 2026</span>
+  </footer>
 
   <script type="module">
     import { watchPublic } from './js/public-feed.js';

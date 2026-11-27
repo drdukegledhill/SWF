@@ -52,6 +52,8 @@
 
     .error { padding: 0.75rem; border: 2px solid var(--offline); color: var(--offline); border-radius: 0.4rem; margin-bottom: 0.5rem; font-weight: 600; }
     .note { font-size: 0.85rem; color: var(--muted); margin: 0.6rem 0 0; }
+    .copyright { text-align: right; font-size: 0.75rem; color: var(--muted); margin: 0.4rem 0 0; }
+    .copyright a { color: inherit; }
   </style>
 </head>
 <body>
@@ -68,6 +70,7 @@
     <tbody id="rows"></tbody>
   </table>
   <p class="note">Waits are estimated from how quickly bands have been playing at each contest. The table updates by itself; there is no need to refresh.</p>
+  <p class="copyright">&copy; <a href="https://drduke.uk" target="_blank" rel="noopener">Duke Gledhill</a> 2026</p>
 
   <script type="module">
     import { watchPublic } from './js/public-feed.js';
