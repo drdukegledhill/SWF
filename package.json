@@ -15,7 +15,8 @@
     "test": "npm run test:unit && npm run test:rules",
     "test:unit": "node --test \"tests/unit/**/*.test.js\"",
     "test:rules": "firebase emulators:exec --config firebase.test.json --only firestore --project demo-rules \"node --test tests/rules/*.test.js\"",
-    "deploy:rules:trial": "npm run test:rules && firebase deploy --only firestore:rules,firestore:indexes --project trial"
+    "deploy:rules:trial": "npm run test:rules && firebase deploy --only firestore:rules,firestore:indexes --project trial",
+    "trial:public": "node tools/trial-public.js"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",

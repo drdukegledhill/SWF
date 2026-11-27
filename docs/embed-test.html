@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Embed test page</title>
+  <style>
+    /* A stand-in for a WordPress page, with a deliberately different style,
+       to check that the iframe fits and is unaffected by the host's CSS. */
+    body { margin: 0; font-family: 'Trebuchet MS', Verdana, sans-serif; background: #e9e4da; color: #222; }
+    .site-header { background: #1c3d5a; color: #fff; padding: 1rem; font: 700 1.2rem Arial, sans-serif; }
+    .content { max-width: 46rem; margin: 0 auto; padding: 1rem; background: #fff; }
+    h1 { font-size: 1.8rem; }
+    table, td, th { border: 3px dashed red; } /* must not reach inside the iframe */
+    .site-footer { max-width: 46rem; margin: 0 auto; padding: 1rem; font: 0.9rem Arial, sans-serif; color: #555; }
+    .test-note { font: 0.9rem Arial, sans-serif; background: #fff8c5; padding: 0.5rem; border: 1px solid #d4c26a; }
+  </style>
+</head>
+<body>
+  <div class="site-header">Test site header (stands in for the organisers' WordPress theme)</div>
+  <div class="content">
+    <p class="test-note">Development test page. The block below is the same Custom HTML snippet as in documentation/wordpress-embed.md, with the address changed to this site. Last height received: <strong id="h">none</strong>.</p>
+    <h1>Bands Waiting: Latest Updates</h1>
+    <p>Some introductory text from the page, written by the organisers, would sit here above the live table.</p>
+
+    <!-- Custom HTML block, as in documentation/wordpress-embed.md -->
+    <iframe id="wf-live"
+      src="embed.html"
+      title="Bands waiting" loading="lazy"
+      style="width:100%;border:0;min-height:600px"></iframe>
+    <script>
+    window.addEventListener('message', e => {
+      if (e.origin !== window.location.origin) return; // the real block names the embed's address here
+      if (e.data && e.data.wfHeight) {
+        document.getElementById('wf-live').style.height = e.data.wfHeight + 'px';
+        document.getElementById('h').textContent = e.data.wfHeight + 'px'; // test page only
+      }
+    });
+    </script>
+    <!-- end of block -->
+
+    <p>Text below the table, to show the page flows on after it.</p>
+  </div>
+  <div class="site-footer">Test site footer</div>
+</body>
+</html>

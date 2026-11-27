@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bands waiting: contest screen</title>
+  <style>
+    /* For a TV or laptop at a contest, landscape, read from a distance
+       (P5). Dark, high contrast, everything sized to the screen height so
+       all 11 contests fit without scrolling. */
+    :root {
+      --bg: #0b0b0b;
+      --text: #ffffff;
+      --muted: #c2c2c2;
+      --line: #333;
+      --warn-bg: #4a3500;
+      --warn-text: #ffd76a;
+      --live: #6fe08f;
+      --offline: #ff8f8f;
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      font-size: clamp(14px, 3.1vh, 48px);
+      line-height: 1.2;
+      color: var(--text);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); }
+    body { display: flex; flex-direction: column; padding: 2vh 3vw; }
+
+    header { display: flex; align-items: baseline; justify-content: space-between; gap: 2rem; margin-bottom: 1.2vh; }
+    h1 { font-size: 1.9rem; margin: 0; }
+    .meta { display: flex; gap: 1.5rem; align-items: baseline; color: var(--muted); }
+    .clock { font-size: 1.6rem; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+    .conn { font-weight: 700; }
+    .conn.live { color: var(--live); }
+    .conn.offline { color: var(--offline); }
+
+    table { width: 100%; flex: 1; border-collapse: collapse; }
+    th, td { text-align: left; padding: 0 0.6rem; border-bottom: 1px solid var(--line); }
+    thead th { color: var(--muted); font-weight: 600; font-size: 0.8rem; padding-bottom: 0.4rem; }
+    tbody th { font-weight: 700; }
+    .num { text-align: center; width: 18%; }
+    .count { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .wait { width: 24%; font-weight: 700; }
+    .info { width: 28%; color: var(--muted); font-size: 0.8rem; }
+    td.inactive { color: var(--muted); font-weight: 600; }
+    tr.stale td, tr.stale th { background: var(--warn-bg); }
+    .stale-note { display: block; color: var(--warn-text); font-weight: 700; }
+
+    .error { color: var(--offline); font-weight: 700; margin-bottom: 1vh; }
+    footer { color: var(--muted); font-size: 0.75rem; margin-top: 1vh; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Bands waiting</h1>
+    <div class="meta">
+      <span id="conn" class="conn" role="status">Connecting</span>
+      <span id="clock" class="clock"></span>
+    </div>
+  </header>
+  <div id="error" class="error" role="alert" hidden></div>
+
+  <table>
+    <thead>
+      <tr><th scope="col">Contest</th><th scope="col" class="num">Bands waiting</th><th scope="col" class="wait">Estimated wait</th><th scope="col" class="info">Status</th></tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <footer>Waits are estimated from how quickly bands have been playing at each contest. This screen updates by itself.</footer>
+
+  <script type="module">
+    import { watchPublic } from './js/public-feed.js';
+
+    const tbody = document.getElementById('rows');
+    const conn = document.getElementById('conn');
+    const errorBox = document.getElementById('error');
+    const clock = document.getElementById('clock');
+
+    const el = (tag, props = {}, ...children) => {
+      const node = Object.assign(document.createElement(tag), props);
+      node.append(...children);
+      return node;
+    };
+
+    watchPublic(({ rows, live, error }) => {
+      conn.className = `conn ${live ? 'live' : 'offline'}`;
+      conn.textContent = live ? 'Live' : 'Not connected';
+      errorBox.hidden = !error;
+      errorBox.textContent = error ?? '';
+
+      tbody.replaceChildren(...rows.map((r) => {
+        const tr = el('tr', { className: r.stale ? 'stale' : '' }, el('th', { scope: 'row', textContent: r.name }));
+        if (r.showFigures) {
+          const info = el('td', { className: 'info' },
+            el('span', { textContent: r.status === 'open' ? r.updatedText : `${r.statusText}. ${r.updatedText}` }));
+          if (r.stale) info.append(el('span', { className: 'stale-note', textContent: 'No recent update' }));
+          tr.append(
+            el('td', { className: 'num' }, el('span', { className: 'count', textContent: String(r.waiting) })),
+            el('td', { className: 'wait', textContent: r.waitText }),
+            info,
+          );
+        } else {
+          tr.append(el('td', { className: 'inactive', colSpan: 3, textContent: r.statusText }));
+        }
+        return tr;
+      }));
+    });
+
+    const tick = () => {
+      clock.textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    };
+    tick();
+    setInterval(tick, 10000);
+
+    // Keep the screen from sleeping where the browser allows it. The lock
+    // is dropped when the tab is hidden, so take it again on return.
+    async function keepAwake() {
+      try { await navigator.wakeLock?.request('screen'); } catch { /* not allowed: carry on */ }
+    }
+    keepAwake();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') keepAwake();
+    });
+  </script>
+</body>
+</html>

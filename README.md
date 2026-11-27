@@ -53,6 +53,8 @@ npm run deploy:rules:trial
 
 This runs the rules tests first and deploys nothing if any fail.
 
+Until the summary function exists, `npm run trial:public` fills the trial project's public summaries with made-up figures (counts only), and `npm run trial:public -- bump` changes two of them so you can watch a phone update. It needs the trial project's service-account key, from the Firebase console under Project settings, Service accounts, saved as `~/.config/swf/swftrial-admin.json`. Keep that file outside the repository: it gives full access to the trial project.
+
 ### Trying the scanner
 
 `docs/scan-test.html` reads QR codes with the rear camera and tries the torch, without saving anything. To make a sheet of sample codes for the fictional bands, run:

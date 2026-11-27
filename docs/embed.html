@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bands waiting</title>
+  <style>
+    /* Self-contained: shown inside the organisers' WordPress page, whose
+       theme cannot reach in here. Light only, to sit on a light page. */
+    :root {
+      --text: #111;
+      --muted: #555;
+      --line: #d6d6d6;
+      --head-bg: #f3f3f3;
+      --warn-bg: #fff4d6;
+      --warn-text: #5c3d00;
+      --live: #0d6b2a;
+      --offline: #8a1010;
+      color-scheme: light;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.35;
+      color: var(--text);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: #fff; }
+    body { padding: 0.25rem 0 0.5rem; }
+
+    .bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+      font-size: 0.9rem; margin: 0 0 0.5rem; color: var(--muted);
+    }
+    .conn { font-weight: 600; }
+    .conn.live { color: var(--live); }
+    .conn.offline { color: var(--offline); }
+    .conn::before { content: ''; display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%; background: currentColor; margin-right: 0.4em; vertical-align: 0.05em; }
+
+    table { width: 100%; border-collapse: collapse; }
+    caption { position: absolute; left: -9999px; }
+    th, td { text-align: left; padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    thead th { background: var(--head-bg); font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+    tbody th { font-weight: normal; }
+    th.num, td.num { text-align: center; width: 4.5rem; }
+    th.wait, td.wait { width: 7.5rem; }
+    .name { font-weight: 700; font-size: 1.05rem; }
+    .sub { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 0.15rem; }
+    .count { font-size: 1.6rem; font-weight: 700; line-height: 1.1; }
+    td.wait { font-weight: 600; }
+    td.inactive { color: var(--muted); font-weight: 600; }
+    tr.stale td, tr.stale th { background: var(--warn-bg); }
+    .stale-note { display: block; font-size: 0.85rem; font-weight: 700; color: var(--warn-text); margin-top: 0.2rem; }
+
+    .error { padding: 0.75rem; border: 2px solid var(--offline); color: var(--offline); border-radius: 0.4rem; margin-bottom: 0.5rem; font-weight: 600; }
+    .note { font-size: 0.85rem; color: var(--muted); margin: 0.6rem 0 0; }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <span id="conn" class="conn" role="status">Connecting</span>
+  </div>
+  <div id="error" class="error" role="alert" hidden></div>
+
+  <table>
+    <caption>Bands waiting and estimated wait at each contest</caption>
+    <thead>
+      <tr><th scope="col">Contest</th><th scope="col" class="num">Bands waiting</th><th scope="col" class="wait">Estimated wait</th></tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="note">Waits are estimated from how quickly bands have been playing at each contest. The table updates by itself; there is no need to refresh.</p>
+
+  <script type="module">
+    import { watchPublic } from './js/public-feed.js';
+
+    const tbody = document.getElementById('rows');
+    const conn = document.getElementById('conn');
+    const errorBox = document.getElementById('error');
+
+    const el = (tag, props = {}, ...children) => {
+      const node = Object.assign(document.createElement(tag), props);
+      node.append(...children);
+      return node;
+    };
+
+    watchPublic(({ rows, live, error }) => {
+      conn.className = `conn ${live ? 'live' : 'offline'}`;
+      conn.textContent = live ? 'Live' : 'Not connected: figures may be out of date';
+      errorBox.hidden = !error;
+      errorBox.textContent = error ?? '';
+
+      tbody.replaceChildren(...rows.map((r) => {
+        const nameCell = el('th', { scope: 'row' },
+          el('span', { className: 'name', textContent: r.name }));
+        if (r.showFigures && r.status !== 'open') nameCell.append(el('span', { className: 'sub', textContent: r.statusText }));
+        if (r.showFigures && r.updatedText) nameCell.append(el('span', { className: 'sub', textContent: r.updatedText }));
+        if (r.stale) nameCell.append(el('span', { className: 'stale-note', textContent: 'No recent update' }));
+
+        const tr = el('tr', { className: r.stale ? 'stale' : '' }, nameCell);
+        if (r.showFigures) {
+          tr.append(
+            el('td', { className: 'num' }, el('span', { className: 'count', textContent: String(r.waiting) })),
+            el('td', { className: 'wait', textContent: r.waitText }),
+          );
+        } else {
+          tr.append(el('td', { className: 'inactive', colSpan: 2, textContent: r.statusText }));
+        }
+        return tr;
+      }));
+    });
+
+    // Tell the WordPress page how tall this is, so the iframe fits without
+    // a second scrollbar. The message carries only a height (see
+    // documentation/wordpress-embed.md); never post any other data.
+    if (window.parent !== window) {
+      let last = 0;
+      new ResizeObserver(() => {
+        const h = document.documentElement.scrollHeight;
+        if (h !== last) {
+          last = h;
+          window.parent.postMessage({ wfHeight: h }, '*');
+        }
+      }).observe(document.body);
+    }
+  </script>
+</body>
+</html>
