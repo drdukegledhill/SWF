@@ -139,12 +139,12 @@ Seven Firestore collections; only `public` is readable without logging in.
 | Collection | One document per | Key fields | Readable by |
 | --- | --- | --- | --- |
 | `bands/{bandId}` | Registered band | name, section, youth, sourceId | Stewards, admin |
-| `contests/{contestId}` | Contest | name, status (not open, open, closed, ended), lastBookingIn, eligibleSections | Stewards, admin |
-| `contests/{contestId}/entries/{bandId}` | Band at a contest | checkedInAt, startedAt, playedAt, withdrawnAt, queueKey, a device time and steward ID for each event | That contest's stewards, admin |
+| `contests/{contestId}` | Contest | name, status (not open, open, closed, ended), statusAt, statusBy, lastBookingIn, eligibleSections | That contest's stewards, admin. Stewards may change only the status |
+| `contests/{contestId}/entries/{bandId}` | Band at a contest | checkedInAt, startedAt, playedAt, withdrawnAt, each with a device time (`…DeviceAt`) and steward ID (`…By`); queueKey; updatedBy and updatedDeviceAt on every write | That contest's stewards, admin |
 | `public/{contestId}` | Contest | waiting, turnaroundMins, estWaitMins, status, updatedAt | Everyone; written only by the summary function |
 | `stewards/{uid}` | Steward login | contestId | That steward, admin |
-| `admins/{uid}` | Admin login | (presence marks an admin) | Admin |
-| `audit/{id}` | Change | who, what, when, before, after | Admin |
+| `admins/{uid}` | Admin login | (presence marks an admin; created in the Firebase console only) | That admin |
+| `audit/{id}` | Change to an entry | who, what, when, before, after; written only by the summary function | Admin |
 
 - **QR content** is the band ID with a check character, for example `WF27-042-K`, never the band name. Names with accents or apostrophes (such as Bürgermusik Lucerne or Besses Boys' Band) cause matching errors, and IDs survive renames. The app assigns band IDs itself and generates the QR codes from the admin view (A2).
 - **Entry status is derived, never stored.** Each event has its own field, written by whichever device saw it, and the status (waiting, playing, played, withdrawn) is worked out from which fields are set. Two phones syncing in either order therefore cannot overwrite each other's work, as a single shared status field would.

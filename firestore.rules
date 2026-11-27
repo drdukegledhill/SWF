@@ -1,10 +1,170 @@
 rules_version = '2';
 
-// Placeholder for milestone M0: every client read and write is refused.
-// Milestone M1 replaces this with the real rules and the tests that prove
-// band-level data cannot be reached from the public side.
+// Security rules for the Whit Friday Live Queue.
+//
+// The privacy rule this file exists to enforce: band-level data (who is
+// queuing where) must be unreachable from the public side. Only
+// public/{contestId} is readable without logging in, and nothing a client
+// can write ever reaches it. The tests in tests/rules prove this.
+//
+// Roles come from documents, not from the login itself:
+//   admins/{uid}    present for an admin (the Area organiser)
+//   stewards/{uid}  { contestId } for a steward tied to one contest
+// Both are created outside the pages (admins) or by an admin (stewards),
+// never by the person they describe.
+//
+// Writes from steward phones are plain merge writes that may sync long
+// after they were made (offline working), so nothing here depends on
+// the order in which writes arrive.
+
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ---- Who is asking ----------------------------------------------------
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function stewardDoc() {
+      return /databases/$(database)/documents/stewards/$(request.auth.uid);
+    }
+
+    function isSteward() {
+      return signedIn() && exists(stewardDoc());
+    }
+
+    function isStewardOf(contestId) {
+      return isSteward() && get(stewardDoc()).data.contestId == contestId;
+    }
+
+    // ---- Field checks -------------------------------------------------------
+
+    // Fields of the incoming document that this write adds or changes.
+    function changedKeys() {
+      return resource == null
+        ? request.resource.data.keys()
+        : request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    function timestampOrNull(data, key) {
+      return !(key in data) || data[key] == null || data[key] is timestamp;
+    }
+
+    // A "who did this" field may only name the person writing, or be
+    // cleared (an undo clears the whole event).
+    function byIsWriter(data, key) {
+      return !(key in changedKeys()) || data[key] == null || data[key] == request.auth.uid;
+    }
+
+    // ---- Entries --------------------------------------------------------------
+    //
+    // One document per band per contest, keyed by band ID. Status is
+    // derived from which event fields are set (decision D18): each event
+    // has a server time (...At), the phone's own time (...DeviceAt) and
+    // the steward who recorded it (...By). Undo sets an event's fields
+    // back to null rather than deleting the document.
+
+    function entryFields() {
+      return [
+        'checkedInAt', 'checkedInDeviceAt', 'checkedInBy',
+        'startedAt', 'startedDeviceAt', 'startedBy',
+        'playedAt', 'playedDeviceAt', 'playedBy',
+        'withdrawnAt', 'withdrawnDeviceAt', 'withdrawnBy',
+        'queueKey',
+        'updatedBy', 'updatedDeviceAt'
+      ];
+    }
+
+    function validEntryWrite(bandId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(entryFields())
+        // Every write names its writer, so the audit log can say who.
+        && d.updatedBy == request.auth.uid
+        && d.updatedDeviceAt is timestamp
+        && timestampOrNull(d, 'checkedInAt') && timestampOrNull(d, 'checkedInDeviceAt')
+        && timestampOrNull(d, 'startedAt') && timestampOrNull(d, 'startedDeviceAt')
+        && timestampOrNull(d, 'playedAt') && timestampOrNull(d, 'playedDeviceAt')
+        && timestampOrNull(d, 'withdrawnAt') && timestampOrNull(d, 'withdrawnDeviceAt')
+        && timestampOrNull(d, 'queueKey')
+        && byIsWriter(d, 'checkedInBy') && byIsWriter(d, 'startedBy')
+        && byIsWriter(d, 'playedBy') && byIsWriter(d, 'withdrawnBy')
+        // Only registered bands can be entered.
+        && exists(/databases/$(database)/documents/bands/$(bandId));
+    }
+
+    // ---- Contests ---------------------------------------------------------------
+
+    function validStewardContestUpdate() {
+      let d = request.resource.data;
+      return changedKeys().hasOnly(['status', 'statusAt', 'statusBy'])
+        && d.status in ['not open', 'open', 'closed', 'ended']
+        && d.statusAt is timestamp
+        && d.statusBy == request.auth.uid;
+    }
+
+    // ---- Collections ------------------------------------------------------------
+
+    // The only world-readable data: counts and status per contest. Written
+    // only by the summary Cloud Function (decision D17), which uses the
+    // Admin SDK and so is not bound by these rules.
+    match /public/{contestId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Registered bands. Any steward can read them all, because a band can
+    // turn up at any contest and manual search (S8) works across the list.
+    match /bands/{bandId} {
+      allow read: if isSteward() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /contests/{contestId} {
+      allow read: if isStewardOf(contestId) || isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (isStewardOf(contestId) && validStewardContestUpdate());
+
+      match /entries/{bandId} {
+        allow read: if isStewardOf(contestId) || isAdmin();
+        allow create, update: if (isStewardOf(contestId) || isAdmin())
+          && validEntryWrite(bandId);
+        allow delete: if isAdmin();
+      }
+    }
+
+    // Entries across all contests at once, for the admin overview (A4).
+    match /{path=**}/entries/{bandId} {
+      allow read: if isAdmin();
+    }
+
+    match /stewards/{uid} {
+      allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Admin documents are created in the Firebase console, never from a
+    // page, so no login can make itself (or anyone else) an admin.
+    match /admins/{uid} {
+      allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();
+      allow write: if false;
+    }
+
+    // Written only by the summary Cloud Function from each entry change,
+    // so a client cannot skip or forge a log record.
+    match /audit/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Anything not listed above is refused. Firestore denies by default;
+    // this makes it explicit.
     match /{document=**} {
       allow read, write: if false;
     }
