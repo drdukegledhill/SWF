@@ -17,7 +17,7 @@ serviceAccount*.json
 .runtimeconfig.json
 
 # Node
-node_modules/
+node_modules
 npm-debug.log*
 
 # Environment and editor files
@@ -30,3 +30,6 @@ npm-debug.log*
 # Local briefing files for Claude Code (kept out of the public repo)
 CLAUDE.md
 KICKOFF_PROMPT.md
+
+# Local emulator data (exported on exit)
+emulator-data/

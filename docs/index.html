@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Whit Friday Live Queue</title>
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <main>
+    <h1>Whit Friday Live Queue</h1>
+    <p class="muted">Development build. Nothing on this page is live yet.</p>
+
+    <h2>This device</h2>
+    <dl class="facts">
+      <dt>Backend</dt><dd id="backend">Checking</dd>
+      <dt>Secure page</dt><dd id="secure">Checking</dd>
+      <dt>Camera support</dt><dd id="camera-api">Checking</dd>
+      <dt>QR reading built in</dt><dd id="barcode-api">Checking</dd>
+    </dl>
+
+    <h2>Camera check</h2>
+    <p>This asks for the rear camera, then switches it straight off. It shows whether this phone and browser can scan once scanning is built.</p>
+    <button type="button" id="camera-check">Check the camera</button>
+    <div id="camera-result" class="status" role="status" aria-live="polite"></div>
+  </main>
+  <footer class="copyright">&copy; <a href="https://drduke.uk">Duke Gledhill</a> 2026</footer>
+
+  <script type="module">
+    import { backend } from './js/env.js';
+
+    const yesNo = (v) => (v ? 'Yes' : 'No');
+    document.getElementById('backend').textContent = backend.name;
+    document.getElementById('secure').textContent = yesNo(window.isSecureContext);
+    document.getElementById('camera-api').textContent = yesNo(navigator.mediaDevices?.getUserMedia);
+    document.getElementById('barcode-api').textContent =
+      'BarcodeDetector' in window ? 'Yes' : 'No (a polyfill will be used)';
+
+    const result = document.getElementById('camera-result');
+    const show = (ok, text) => {
+      result.className = `status ${ok ? 'ok' : 'bad'}`;
+      result.textContent = (ok ? 'Working: ' : 'Problem: ') + text;
+    };
+
+    document.getElementById('camera-check').addEventListener('click', async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        show(false, 'this browser cannot use the camera here. The page must be served over HTTPS.');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false,
+        });
+        const track = stream.getVideoTracks()[0];
+        const caps = track.getCapabilities?.() ?? {};
+        const torch = 'torch' in caps ? 'the torch can be controlled' : 'the torch cannot be controlled from the browser';
+        const label = track.label || 'camera';
+        stream.getTracks().forEach((t) => t.stop());
+        show(true, `opened ${label}, and ${torch}.`);
+      } catch (err) {
+        show(false, `${err.name}. ${err.message}`);
+      }
+    });
+  </script>
+</body>
+</html>

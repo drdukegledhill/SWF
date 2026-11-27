@@ -1,0 +1,23 @@
+{
+  "name": "whit-friday-live-queue",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Live bands-waiting table for the Saddleworth and Oldham Whit Friday Brass Band Contests",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "emulators": "firebase emulators:start --project demo-whitfriday --import emulator-data --export-on-exit emulator-data",
+    "emulators:fresh": "firebase emulators:start --project demo-whitfriday",
+    "seed": "node tools/seed.js",
+    "test": "npm run test:unit",
+    "test:unit": "node --test \"tests/unit/**/*.test.js\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.4.0",
+    "firebase-admin": "^14.5.1",
+    "firebase-tools": "^15.36.0"
+  }
+}
