@@ -3,9 +3,31 @@
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
   },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "runtime": "nodejs22",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "*.local",
+        "firebase-debug.log"
+      ]
+    }
+  ],
   "emulators": {
-    "firestore": { "host": "127.0.0.1", "port": 8180 },
-    "ui": { "enabled": false },
+    "firestore": {
+      "host": "127.0.0.1",
+      "port": 8180
+    },
+    "functions": {
+      "host": "127.0.0.1",
+      "port": 5101
+    },
+    "ui": {
+      "enabled": false
+    },
     "singleProjectMode": false
   }
 }

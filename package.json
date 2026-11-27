@@ -8,15 +8,19 @@
     "node": ">=20"
   },
   "scripts": {
-    "emulators": "firebase emulators:start --project demo-whitfriday --import emulator-data --export-on-exit emulator-data",
-    "emulators:fresh": "firebase emulators:start --project demo-whitfriday",
+    "emulators": "npm run functions:sync && firebase emulators:start --project demo-whitfriday --import emulator-data --export-on-exit emulator-data",
+    "emulators:fresh": "npm run functions:sync && firebase emulators:start --project demo-whitfriday",
     "seed": "node tools/seed.js",
     "sample-codes": "node tools/sample-codes.js",
-    "test": "npm run test:unit && npm run test:rules",
+    "functions:sync": "node tools/sync-shared.js",
+    "test": "npm run test:unit && npm run test:rules && npm run test:functions",
     "test:unit": "node --test \"tests/unit/**/*.test.js\"",
     "test:rules": "firebase emulators:exec --config firebase.test.json --only firestore --project demo-rules \"node --test tests/rules/*.test.js\"",
+    "test:functions": "firebase emulators:exec --config firebase.test.json --only firestore,functions --project demo-functions \"node --test tests/functions/*.test.js\"",
     "deploy:rules:trial": "npm run test:rules && firebase deploy --only firestore:rules,firestore:indexes --project trial",
-    "trial:public": "node tools/trial-public.js"
+    "deploy:trial": "npm test && firebase deploy --only firestore,functions --project trial",
+    "trial:public": "node tools/trial-public.js",
+    "trial:seed": "node tools/trial-seed.js"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",
