@@ -48,7 +48,7 @@ service cloud.firestore {
     // Fields of the incoming document that this write adds or changes.
     function changedKeys() {
       return resource == null
-        ? request.resource.data.keys()
+        ? request.resource.data.keys().toSet()
         : request.resource.data.diff(resource.data).affectedKeys();
     }
 

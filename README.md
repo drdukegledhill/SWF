@@ -43,6 +43,16 @@ This runs the unit tests and then the security rules tests. The rules tests star
 
 The rules tests are the proof that band-level data cannot be reached from the public side. They play a signed-out visitor, a signed-in user with no role, a steward at each of two contests and an admin, and finish with a leak check that gathers everything a visitor can read after a simulated evening of scans and searches it for band names and IDs. Keep them passing, and add a test with every rules change.
 
+### The trial Firebase project
+
+Pages served from anywhere other than `localhost` use the trial project `swftrial-f8d9c` (Firestore in `europe-west2`), set in `docs/js/env.js`. It holds fictional sample data only. To deploy the security rules to it, log the CLI in once with `npx firebase login`, then run:
+
+```bash
+npm run deploy:rules:trial
+```
+
+This runs the rules tests first and deploys nothing if any fail.
+
 ### Trying the scanner
 
 `docs/scan-test.html` reads QR codes with the rear camera and tries the torch, without saving anything. To make a sheet of sample codes for the fictional bands, run:

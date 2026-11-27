@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "demo-whitfriday"
+    "default": "demo-whitfriday",
+    "trial": "swftrial-f8d9c"
   }
 }
