@@ -4,7 +4,7 @@ The public table (`embed.html`) is shown inside the organisers' existing Bands W
 
 ## The WordPress block
 
-Add a **Custom HTML** block to the Bands Waiting page. Replace the address with wherever `embed.html` is served (the subdomain if a CNAME is set up, otherwise the GitHub Pages address, which for this repo would be `https://drdukegledhill.github.io/SWF/embed.html`).
+Add a **Custom HTML** block to the Bands Waiting page. Replace the address with wherever `embed.html` is served: the subdomain if a CNAME is set up, or otherwise the GitHub Pages address, which for this repo is `https://drduke.uk/SWF/embed.html`.
 
 ```html
 <iframe id="wf-live"

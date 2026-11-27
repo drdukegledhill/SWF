@@ -211,7 +211,7 @@ flowchart LR
 - **GitHub Pages:** one repository, four static pages (`steward.html`, `admin.html`, `embed.html`, `screen.html`), plain HTML and JavaScript with the Firebase web SDK, served from the repository's `docs/` folder. The project documentation lives in `documentation/` so that it is not published as part of the site.
 - **Firebase:** Firestore, Authentication and one Cloud Function (the public summary), with one email-and-password account per steward device. Blaze pay-as-you-go plan with a budget alert at £10. A budget alert only sends a warning and does not cap spending, so an automatic shut-off is worth adding before the live night.
 - **WordPress:** a Custom HTML block on the existing Bands Waiting page holds an iframe of `embed.html`, which reports its height so it fits phones without double scrollbars. Adding it needs WordPress admin rights. See `documentation/wordpress-embed.md`.
-- **Address:** a subdomain through a CNAME record if 20i's DNS settings allow it; otherwise the github.io address, which visitors never see inside the iframe.
+- **Address:** a subdomain through a CNAME record if 20i's DNS settings allow it; otherwise the existing GitHub Pages address, https://drduke.uk/SWF/, which visitors never see inside the iframe.
 - **Cost:** dominated by public reads, since each summary change costs one read per open viewer. 1,000 viewers and 1,500 updates is about 1.5 million reads, roughly £1 (estimate, to confirm in trials).
 
 ## Exports
