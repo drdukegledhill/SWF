@@ -1,7 +1,7 @@
 // The steward page: login (S1), phone role (S2), booking-in and stage
 // scans by camera or search (S3, S4, S8), the large confirmation with undo
 // (S5), marking the previous band played (S6), the sense checks (S7) and
-// the contest buttons (S10).
+// the contest buttons (S10), and the queue list with its actions (S9).
 //
 // Every change is a plain merge write, or a batch of them, that is not
 // awaited, so the page keeps working with no signal: Firestore applies the
@@ -19,6 +19,7 @@ import { bookingInOutcome } from './core/booking.js';
 import { scanKind, stageOutcome, contestWarning } from './core/stage.js';
 import { searchBands } from './core/search.js';
 import { syncStatus, logOutWarning } from './core/sync.js';
+import { queueActions, correctedTime, correctionMovesQueue, correctionWarning, EVENT_NAMES } from './core/queue.js';
 
 const UNDO_SECONDS = 30;
 const ROLE_KEY = 'swf.deviceRole';
@@ -110,6 +111,14 @@ function applyLocally(changes) {
   renderQueue();
 }
 
+// Writes changes to several bands as one batch, and shows them at once.
+function writeEntries(changes) {
+  const batch = writeBatch(db);
+  for (const [id, fields] of Object.entries(changes)) batch.set(entryRef(id), fields, { merge: true });
+  commit(batch);
+  applyLocally(changes);
+}
+
 function timeText(value) {
   const ms = toMs(value);
   return ms == null ? '' : new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
@@ -123,10 +132,12 @@ function clearUndo() {
 }
 
 /**
- * @param {{ kind: 'ok' | 'info' | 'bad' | 'warn', title: string, name?: string, detail?: string,
+ * @param {{ kind: 'ok' | 'info' | 'bad' | 'warn', title: string, name?: string, detail?: string, body?: Node,
  *           actions?: { label: string, onClick: () => void, primary?: boolean }[] }} r
+ * @param {{ quiet?: boolean }} [options] quiet: a redraw of the same
+ *   result (the undo countdown), so no vibration and no scrolling.
  */
-function showResult(r) {
+function showResult(r, { quiet = false } = {}) {
   const panel = $('result');
   const icons = { ok: '✓', info: 'i', bad: '✕', warn: '!' };
   panel.className = `result ${r.kind}`;
@@ -135,6 +146,7 @@ function showResult(r) {
   );
   if (r.name) panel.append(el('p', { className: 'result-name', textContent: r.name }));
   if (r.detail) panel.append(el('p', { className: 'result-detail', textContent: r.detail }));
+  if (r.body) panel.append(r.body);
   if (r.actions?.length) {
     panel.append(el('div', { className: 'result-actions' }, ...r.actions.map((a) => {
       const b = el('button', { type: 'button', textContent: a.label, className: a.primary ? '' : 'secondary' });
@@ -143,6 +155,7 @@ function showResult(r) {
     })));
   }
   panel.hidden = false;
+  if (quiet) return;
   panel.scrollIntoView({ block: 'nearest' });
   navigator.vibrate?.(r.kind === 'ok' ? 80 : [60, 60, 60]);
 }
@@ -151,16 +164,16 @@ function showResult(r) {
 function showWithUndo(result, undo) {
   clearUndo();
   const endsAt = Date.now() + UNDO_SECONDS * 1000;
-  const render = () => {
+  const render = (quiet) => {
     const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
     showResult({
       ...result,
       actions: left > 0 ? [{ label: `Undo (${left})`, onClick: () => { clearUndo(); undo(); } }] : [],
-    });
+    }, { quiet });
     if (left === 0) clearUndo();
   };
-  state.undo = { timer: setInterval(render, 1000) };
-  render();
+  state.undo = { timer: setInterval(() => render(true), 1000) };
+  render(false);
 }
 
 function confirmFirst(name, reasons, label, go) {
@@ -231,6 +244,158 @@ function startBand(bandId) {
       detail: previous.length ? `${previous.map(bandName).join(' and ')} is shown as playing again.` : 'The band is back in the queue.',
     });
   });
+}
+
+// ---- Queue actions (S9) ----------------------------------------------------------
+
+const eventMs = (entry, event) => toMs(entry?.[`${event}DeviceAt`]) ?? toMs(entry?.[`${event}At`]);
+
+function timesText(entry) {
+  const parts = [];
+  for (const [event, words] of [['checkedIn', 'Booked in'], ['started', 'Started'], ['played', 'Finished'], ['withdrawn', 'Withdrawn']]) {
+    const ms = eventMs(entry, event);
+    if (ms != null) parts.push(`${words} at ${timeText(ms)}.`);
+  }
+  return parts.join(' ') || 'No times recorded here.';
+}
+
+function openBand(bandId) {
+  clearUndo();
+  const entry = state.entries[bandId];
+  const status = entryStatus(entry);
+  const position = queuePosition(state.entries, bandId);
+  const labels = {
+    sendToBack: ['Send to back', () => sendToBack(bandId)],
+    withdraw: ['Withdraw', () => withdraw(bandId)],
+    undoWithdraw: ['Undo withdrawal', () => undoWithdraw(bandId)],
+    'correct:checkedIn': ['Correct booking-in time', () => showCorrection(bandId, 'checkedIn')],
+    'correct:started': ['Correct start time', () => showCorrection(bandId, 'started')],
+  };
+  showResult({
+    kind: 'info',
+    title: position ? `${STATUS_WORDS[status]}: number ${position}` : (STATUS_WORDS[status] ?? 'Not here'),
+    name: bandName(bandId),
+    detail: timesText(entry),
+    actions: [
+      ...queueActions(entry).map((a) => ({ label: labels[a][0], onClick: labels[a][1] })),
+      { label: 'Close', onClick: () => { $('result').hidden = true; } },
+    ],
+  });
+  $('result').scrollIntoView({ block: 'start' });
+}
+
+function sendToBack(bandId) {
+  const before = state.entries[bandId];
+  const now = deviceNow();
+  writeEntries({ [bandId]: { queueKey: now, ...stamp(now) } });
+  showWithUndo(
+    { kind: 'ok', title: 'Sent to the back', name: bandName(bandId), detail: `Now number ${queuePosition(state.entries, bandId)} in the queue.` },
+    () => {
+      const t = deviceNow();
+      writeEntries({ [bandId]: { queueKey: before.queueKey ?? null, ...stamp(t) } });
+      showResult({ kind: 'info', title: 'Back in its place', name: bandName(bandId), detail: `Number ${queuePosition(state.entries, bandId)} in the queue.` });
+    },
+  );
+}
+
+function withdraw(bandId) {
+  const now = deviceNow();
+  writeEntries({ [bandId]: { ...eventFields('withdrawn', now), ...stamp(now) } });
+  showWithUndo(
+    { kind: 'ok', title: 'Withdrawn', name: bandName(bandId), detail: 'The band is no longer in the queue here.' },
+    () => undoWithdraw(bandId),
+  );
+}
+
+function undoWithdraw(bandId) {
+  clearUndo();
+  const now = deviceNow();
+  writeEntries({ [bandId]: { ...clearedFields('withdrawn'), ...stamp(now) } });
+  const position = queuePosition(state.entries, bandId);
+  showResult({
+    kind: 'info',
+    title: 'Withdrawal undone',
+    name: bandName(bandId),
+    detail: position ? `Number ${position} in the queue.` : STATUS_WORDS[entryStatus(state.entries[bandId])],
+  });
+}
+
+function showCorrection(bandId, event, message = '') {
+  clearUndo();
+  const entry = state.entries[bandId];
+  const existing = eventMs(entry, event);
+  const input = el('input', { type: 'time', id: 'correct-time', required: true, value: existing == null ? '' : timeText(existing) });
+  const body = el('div', { className: 'correct' },
+    el('label', { htmlFor: 'correct-time', textContent: `${EVENT_NAMES[event]}, as it should be` }),
+    input,
+    el('p', { className: 'error-text', role: 'alert', textContent: message }));
+  const save = (force) => {
+    const result = correctedTime(input.value, existing, Date.now());
+    if ('error' in result) {
+      body.querySelector('.error-text').textContent = result.error;
+      return;
+    }
+    const warning = force ? null : correctionWarning(entry, event, result.ms);
+    if (warning) {
+      showResult({
+        kind: 'warn',
+        title: 'Check this time',
+        name: bandName(bandId),
+        detail: `${warning} Save it anyway, or go back and change it.`,
+        actions: [
+          { label: 'Save anyway', primary: true, onClick: () => saveCorrection(bandId, event, result.ms) },
+          { label: 'Go back', onClick: () => showCorrection(bandId, event) },
+        ],
+      });
+      return;
+    }
+    saveCorrection(bandId, event, result.ms);
+  };
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(false); });
+  showResult({
+    kind: 'info',
+    title: `Correct the ${EVENT_NAMES[event].toLowerCase()}`,
+    name: bandName(bandId),
+    detail: existing == null ? 'No time is recorded yet.' : `Recorded as ${timeText(existing)}.`,
+    body,
+    actions: [
+      { label: 'Save', primary: true, onClick: () => save(false) },
+      { label: 'Cancel', onClick: () => openBand(bandId) },
+    ],
+  });
+  input.focus();
+}
+
+function saveCorrection(bandId, event, ms) {
+  const entry = state.entries[bandId];
+  const before = {
+    [`${event}DeviceAt`]: entry[`${event}DeviceAt`] ?? null,
+    [`${event}By`]: entry[`${event}By`] ?? null,
+    ...(correctionMovesQueue(entry, event) ? { queueKey: entry.queueKey ?? null } : {}),
+  };
+  const corrected = Timestamp.fromMillis(ms);
+  const now = deviceNow();
+  writeEntries({
+    [bandId]: {
+      [`${event}DeviceAt`]: corrected,
+      [`${event}By`]: state.uid,
+      ...(correctionMovesQueue(entry, event) ? { queueKey: corrected } : {}),
+      ...stamp(now),
+    },
+  });
+  const position = queuePosition(state.entries, bandId);
+  showWithUndo(
+    {
+      kind: 'ok',
+      title: `${EVENT_NAMES[event]} corrected`,
+      name: bandName(bandId),
+      detail: `Now ${timeText(ms)}.${position ? ` Number ${position} in the queue.` : ''}`,
+    },
+    () => {
+      writeEntries({ [bandId]: { ...before, ...stamp(deviceNow()) } });
+      showResult({ kind: 'info', title: 'Correction undone', name: bandName(bandId), detail: timesText(state.entries[bandId]) });
+    },
+  );
 }
 
 // ---- What a scan does -----------------------------------------------------------
@@ -428,7 +593,37 @@ function renderQueue() {
     ? playing.map((id) => `${bandName(id)} (from ${timeText(state.entries[id].startedDeviceAt ?? state.entries[id].startedAt)})`).join(', ')
     : 'No band';
   $('next-up').textContent = order.length ? bandName(order[0]) : 'No band waiting';
+  renderQueueList(order, playing);
   if (!$('search').hidden) renderSearch();
+}
+
+function bandButton(bandId, label, meta) {
+  const b = el('button', { type: 'button', className: 'band-row' },
+    el('span', { className: 'row-label', textContent: label }),
+    el('span', { className: 'row-name', textContent: bandName(bandId) }),
+    el('span', { className: 'row-meta', textContent: meta }));
+  b.addEventListener('click', () => openBand(bandId));
+  return el('li', {}, b);
+}
+
+function renderQueueList(order, playing) {
+  const current = [
+    ...playing.map((id) => bandButton(id, 'Playing', `from ${timeText(eventMs(state.entries[id], 'started'))}`)),
+    ...order.map((id, i) => bandButton(id, String(i + 1), `booked in ${timeText(eventMs(state.entries[id], 'checkedIn'))}`)),
+  ];
+  $('queue-list').replaceChildren(...current);
+  $('queue-empty').hidden = current.length > 0;
+
+  const done = Object.keys(state.entries)
+    .filter((id) => ['played', 'withdrawn'].includes(entryStatus(state.entries[id])))
+    .sort((a, b) => (eventMs(state.entries[b], 'played') ?? eventMs(state.entries[b], 'withdrawn') ?? 0)
+      - (eventMs(state.entries[a], 'played') ?? eventMs(state.entries[a], 'withdrawn') ?? 0));
+  $('done-count').textContent = String(done.length);
+  $('done-list').replaceChildren(...done.map((id) => {
+    const status = entryStatus(state.entries[id]);
+    const ms = eventMs(state.entries[id], status === 'played' ? 'started' : 'withdrawn');
+    return bandButton(id, STATUS_WORDS[status], status === 'played' ? `started ${timeText(ms)}` : `at ${timeText(ms)}`);
+  }));
 }
 
 // ---- Connection ---------------------------------------------------------------------

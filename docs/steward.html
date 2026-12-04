@@ -66,6 +66,24 @@
     .contest h2 { margin-top: 0.5rem; }
     .contest-actions { display: grid; gap: 0.75rem; }
     .contest-actions button { min-height: 3.25rem; }
+    .queue-section { margin-top: 1.5rem; border-top: 2px solid var(--line); padding-top: 0.5rem; }
+    .queue-section h2 { margin-top: 0.5rem; }
+    .band-list { list-style: none; padding: 0; margin: 0.5rem 0; display: grid; gap: 0.5rem; }
+    .band-row {
+      display: grid; grid-template-columns: 4.5rem 1fr; gap: 0 0.75rem; align-items: center; width: 100%;
+      text-align: left; padding: 0.6rem 0.9rem; min-height: 3.5rem;
+      background: transparent; color: var(--text); border: 2px solid var(--line); border-radius: 0.5rem;
+    }
+    .done .band-row { grid-template-columns: 6.5rem 1fr; }
+    .row-label { grid-row: span 2; font-weight: 800; font-size: 1.05rem; }
+    .row-name { font-size: 1.1rem; }
+    .row-meta { font-weight: 400; color: var(--muted); font-size: 0.9rem; }
+    .done summary { cursor: pointer; font-weight: 600; min-height: 3rem; display: flex; align-items: center; }
+    .correct label { display: block; font-weight: 600; margin-top: 0.75rem; }
+    .correct input[type=time] {
+      font: inherit; font-size: 1.4rem; min-height: 3.25rem; padding: 0.4rem 0.75rem; margin-top: 0.25rem;
+      border: 2px solid currentColor; border-radius: 0.5rem; background: var(--bg); color: var(--text);
+    }
     .menu { display: flex; gap: 0.75rem; margin-top: 1.5rem; flex-wrap: wrap; }
     .menu button { flex: 1 1 9rem; }
 
@@ -127,6 +145,17 @@
         <p><span class="label">Next in the queue</span><strong id="next-up">No band waiting</strong></p>
       </div>
       <p class="queue" id="queue-count"></p>
+
+      <section class="queue-section" aria-labelledby="queue-heading">
+        <h2 id="queue-heading">Queue</h2>
+        <p class="hint">Tap a band to send it to the back, withdraw it or correct a time.</p>
+        <ul id="queue-list" class="band-list"></ul>
+        <p id="queue-empty" class="muted">No band is waiting or playing.</p>
+        <details class="done">
+          <summary>Played or withdrawn here (<span id="done-count">0</span>)</summary>
+          <ul id="done-list" class="band-list"></ul>
+        </details>
+      </section>
 
       <section class="contest" aria-labelledby="contest-heading">
         <h2 id="contest-heading">Contest: <span id="contest-status"></span></h2>

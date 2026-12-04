@@ -33,6 +33,7 @@ const SHELL_FILES = [
   'js/core/search.js',
   'js/core/stage.js',
   'js/core/sync.js',
+  'js/core/queue.js',
 ];
 
 const CDN_FILES = [
