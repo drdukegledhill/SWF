@@ -45,11 +45,14 @@ for (const { id, name, eligibleSections } of CONTESTS) {
 }
 await batch.commit();
 
+// Fixed user IDs, so a browser that stays logged in across an emulator
+// restart (as in an offline test) is still the same steward afterwards.
 async function ensureUser(email, displayName) {
   try {
     return await auth.getUserByEmail(email);
   } catch {
-    return auth.createUser({ email, password: TEST_PASSWORD, displayName });
+    const uid = `test-${email.split('@')[0]}`;
+    return auth.createUser({ uid, email, password: TEST_PASSWORD, displayName });
   }
 }
 
