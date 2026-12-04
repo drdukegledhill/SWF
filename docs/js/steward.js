@@ -18,6 +18,7 @@ import { entryStatus, queuePosition, waitingOrder, playingNow, toMs } from './co
 import { bookingInOutcome } from './core/booking.js';
 import { scanKind, stageOutcome, contestWarning } from './core/stage.js';
 import { searchBands } from './core/search.js';
+import { syncStatus, logOutWarning } from './core/sync.js';
 
 const UNDO_SECONDS = 30;
 const ROLE_KEY = 'swf.deviceRole';
@@ -49,6 +50,8 @@ const state = {
   torchOn: false,
   undo: null, // { timer }
   unsubscribe: [],
+  // What Firestore reports about this phone's copy (S11).
+  sync: { fromCache: false, pendingEntries: 0, pendingContest: 0 },
 };
 
 // ---- Small helpers -------------------------------------------------------
@@ -430,10 +433,15 @@ function renderQueue() {
 
 // ---- Connection ---------------------------------------------------------------------
 
+const pendingCount = () => state.sync.pendingEntries + state.sync.pendingContest;
+
 function renderConnection() {
-  const online = navigator.onLine;
-  $('conn').textContent = online ? 'Online' : 'No signal: scans are saved on this phone';
-  $('conn').className = `conn ${online ? 'live' : 'offline'}`;
+  const { kind, text } = syncStatus({
+    connected: navigator.onLine && !state.sync.fromCache,
+    pending: pendingCount(),
+  });
+  $('conn').textContent = text;
+  $('conn').className = `conn ${kind}`;
 }
 
 // ---- Start-up -----------------------------------------------------------------------
@@ -454,14 +462,31 @@ async function loadSteward(user) {
   $('contest-name').textContent = state.contest.name ?? state.contestId;
   renderContest();
 
-  state.unsubscribe.push(onSnapshot(collection(db, `contests/${state.contestId}/entries`), (snap) => {
+  // includeMetadataChanges: also told when a change reaches the server, so
+  // the indicator can count what is still only on this phone (S11).
+  const withSync = { includeMetadataChanges: true };
+  // A refused listener stops for good, so say so rather than leave the
+  // page showing figures that no longer update.
+  const stopped = (err) => {
+    $('problem-text').textContent = err.code === 'permission-denied'
+      ? 'This login can no longer see the contest. Ask the organiser to check it, and use the paper sheet meanwhile.'
+      : `The live queue stopped updating (${err.code ?? err.message}). Reload the page, and use the paper sheet meanwhile.`;
+    stopCamera();
+    show('problem');
+  };
+  state.unsubscribe.push(onSnapshot(collection(db, `contests/${state.contestId}/entries`), withSync, (snap) => {
     state.entries = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()]));
+    state.sync.pendingEntries = snap.docs.filter((d) => d.metadata.hasPendingWrites).length;
+    state.sync.fromCache = snap.metadata.fromCache;
     renderQueue();
-  }));
-  state.unsubscribe.push(onSnapshot(contestRef(), (snap) => {
+    renderConnection();
+  }, stopped));
+  state.unsubscribe.push(onSnapshot(contestRef(), withSync, (snap) => {
     state.contest = snap.data() ?? state.contest;
+    state.sync.pendingContest = snap.metadata.hasPendingWrites ? 1 : 0;
     renderContest();
-  }));
+    renderConnection();
+  }, stopped));
 
   const role = readRole();
   if (role) startWork(role);
@@ -481,7 +506,11 @@ function resetState() {
   state.unsubscribe = [];
   stopCamera();
   clearUndo();
-  Object.assign(state, { uid: null, role: null, contestId: null, contest: null, bands: new Map(), entries: {} });
+  Object.assign(state, {
+    uid: null, role: null, contestId: null, contest: null, bands: new Map(), entries: {},
+    sync: { fromCache: false, pendingEntries: 0, pendingContest: 0 },
+  });
+  renderConnection();
   $('result').hidden = true;
 }
 
@@ -520,6 +549,11 @@ export function init() {
   $('search-input').addEventListener('input', renderSearch);
   $('change-role').addEventListener('click', () => { stopCamera(); clearUndo(); $('result').hidden = true; show('role'); });
   $('sign-out').addEventListener('click', async () => {
+    const unsent = logOutWarning(pendingCount());
+    if (unsent) {
+      showResult({ kind: 'bad', title: 'Not logged out', detail: unsent });
+      return;
+    }
     if (!confirm('Log out of this phone? You will need the steward email and password to log in again.')) return;
     resetState();
     await signOut(auth);
@@ -537,6 +571,9 @@ export function init() {
       show('problem');
     });
   });
+
+  // Keep a copy of the page so it opens with no signal (sw.js).
+  navigator.serviceWorker?.register('sw.js').catch(() => { /* the page still works online */ });
 
   // Keep the screen on while the page is open, where the browser allows.
   const keepAwake = async () => { try { await navigator.wakeLock?.request('screen'); } catch { /* carry on */ } };

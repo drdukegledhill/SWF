@@ -3,8 +3,8 @@
 // Uses the browser's own BarcodeDetector where it reads QR codes (Chrome
 // on Android), and otherwise the barcode-detector polyfill, which runs the
 // ZXing decoder as WebAssembly (Safari on iPhone). The polyfill is pinned
-// to an exact version. For offline working (M5) it will be served from
-// this site rather than the CDN, so the service worker can cache it.
+// to an exact version, and the service worker (sw.js) keeps a copy of it
+// and its WebAssembly decoder so scanning works with no signal.
 
 const POLYFILL_URL = 'https://cdn.jsdelivr.net/npm/barcode-detector@3.2.3/dist/es/ponyfill.js';
 

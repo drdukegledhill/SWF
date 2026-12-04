@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-GB" data-offline>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,7 +16,8 @@
     .topbar .role { display: block; font-weight: 400; font-size: 0.85rem; }
     .conn { font-size: 0.85rem; font-weight: 600; text-align: right; }
     .conn::before { content: ''; display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%; background: currentColor; margin-right: 0.35em; }
-    .conn.offline { background: #fff3c4; color: #5c3d00; padding: 0.15rem 0.4rem; border-radius: 0.3rem; }
+    .conn.offline, .conn.offline-pending, .conn.sending { background: #fff3c4; color: #5c3d00; padding: 0.15rem 0.4rem; border-radius: 0.3rem; }
+    .conn.offline::before, .conn.offline-pending::before { border-radius: 0; }
 
     form label { display: block; font-weight: 600; margin: 0.75rem 0 0.25rem; }
     input[type=email], input[type=password], input[type=search] {

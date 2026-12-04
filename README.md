@@ -61,6 +61,14 @@ This runs the rules tests first and deploys nothing if any fail. To deploy the r
 
 Until the summary function is deployed to the trial project, `npm run trial:public` fills the trial project's public summaries with made-up figures (counts only), and `npm run trial:public -- bump` changes two of them so you can watch a phone update. It needs the trial project's service-account key, from the Firebase console under Project settings, Service accounts, saved as `~/.config/swf/swftrial-admin.json`. Keep that file outside the repository: it gives full access to the trial project.
 
+### Offline working
+
+The steward page keeps working with no signal (decision D28). Firestore keeps scans on the phone until the server confirms them, and the service worker in `docs/sw.js` keeps a copy of the page, its scripts, the Firebase SDK and the scanner polyfill. The indicator at the top says how many changes are still only on the phone, and the page will not log out while any are waiting.
+
+When you add a script to the steward page, add it to `SHELL_FILES` in `docs/sw.js`. The unit tests follow the page's imports and fail if one is missing.
+
+To try it on a laptop, open the steward page from the emulators, log in, then use the browser's developer tools to go offline (in Chrome, the Network panel's throttling menu). Scans still work, the indicator counts them, and they send when you go back online. A reload while offline should still open the page. The browser pane in the Claude desktop app cannot register service workers, so test that part in Chrome or on a phone.
+
 ### Trying the scanner
 
 `docs/scan-test.html` reads QR codes with the rear camera and tries the torch, without saving anything. To make a sheet of sample codes for the fictional bands, run:
