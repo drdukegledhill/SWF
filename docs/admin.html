@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Admin · Whit Friday Live Queue</title>
+  <link rel="stylesheet" href="css/base.css">
+  <style>
+    main { max-width: 72rem; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 0.6rem 1rem; background: var(--accent); color: var(--accent-text);
+    }
+    .topbar strong { font-size: 1.15rem; }
+    .topbar button { background: transparent; color: inherit; border: 2px solid currentColor; }
+    form label, .filters label { display: block; font-weight: 600; margin: 0.75rem 0 0.25rem; }
+    input[type=email], input[type=password], select {
+      font: inherit; width: 100%; max-width: 24rem; min-height: 2.75rem; padding: 0.4rem 0.6rem;
+      border: 2px solid var(--line); border-radius: 0.5rem; background: var(--bg); color: var(--text);
+    }
+    .error-text { color: var(--bad-text); font-weight: 600; min-height: 1.5em; }
+    .filters { display: flex; gap: 1.5rem; align-items: end; flex-wrap: wrap; margin-bottom: 1rem; }
+    .filters p { margin: 0 0 0.5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--line); }
+    thead th { position: sticky; top: 0; background: var(--bg); border-bottom: 2px solid var(--line); }
+    td.time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .sub { display: block; color: var(--muted); font-size: 0.85rem; }
+    td ul { margin: 0; padding-left: 1.1rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <strong>Whit Friday admin</strong>
+    <button type="button" id="sign-out" hidden>Log out</button>
+  </header>
+
+  <main>
+    <section id="signin" hidden>
+      <h1>Admin login</h1>
+      <form id="signin-form">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <p id="signin-error" class="error-text" role="alert"></p>
+        <button id="signin-button" type="submit">Log in</button>
+      </form>
+    </section>
+
+    <section id="audit" hidden>
+      <h1>Change log</h1>
+      <p>Every change to a band's record at any contest, newest first, with who made it (A5). It updates as changes arrive. Importing bands, QR codes and exports come later.</p>
+      <div class="filters">
+        <div>
+          <label for="contest-filter">Contest</label>
+          <select id="contest-filter"><option value="">All contests</option></select>
+        </div>
+        <p id="audit-count" class="muted" role="status"></p>
+      </div>
+      <table>
+        <thead><tr><th scope="col">Time</th><th scope="col">Contest</th><th scope="col">Band</th><th scope="col">Change</th><th scope="col">Who</th></tr></thead>
+        <tbody id="audit-rows"></tbody>
+      </table>
+    </section>
+
+    <section id="problem" hidden>
+      <h1>Something needs fixing</h1>
+      <p id="problem-text"></p>
+    </section>
+  </main>
+  <footer class="copyright">&copy; <a href="https://drduke.uk">Duke Gledhill</a> 2026</footer>
+
+  <script type="module">
+    import { init } from './js/admin.js';
+    init();
+  </script>
+</body>
+</html>
