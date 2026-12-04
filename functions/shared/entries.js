@@ -66,3 +66,10 @@ export function startTimes(entries) {
     .filter((ms) => ms != null)
     .sort((a, b) => a - b);
 }
+
+/** Band IDs of bands playing now. Normally one; more only after a mistake. */
+export function playingNow(entries) {
+  return Object.entries(entries)
+    .filter(([, e]) => entryStatus(e) === 'playing')
+    .map(([id]) => id);
+}

@@ -56,6 +56,15 @@
     .controls:has(#torch[hidden]) #open-search { grid-column: 1 / -1; }
     button[aria-pressed="true"] { outline: 3px solid var(--text); }
     .queue { font-size: 1.1rem; font-weight: 700; margin: 0.5rem 0; }
+    .stack button .sub { display: block; font-weight: 400; font-size: 0.9rem; }
+    .stage-panel { border: 2px solid var(--line); border-radius: 0.6rem; padding: 0.6rem 0.9rem; margin: 0.5rem 0; }
+    .stage-panel p { margin: 0.25rem 0; }
+    .stage-panel .label { display: block; font-size: 0.85rem; color: var(--muted); }
+    .stage-panel strong { font-size: 1.2rem; }
+    .contest { margin-top: 1.5rem; border-top: 2px solid var(--line); padding-top: 0.5rem; }
+    .contest h2 { margin-top: 0.5rem; }
+    .contest-actions { display: grid; gap: 0.75rem; }
+    .contest-actions button { min-height: 3.25rem; }
     .menu { display: flex; gap: 0.75rem; margin-top: 1.5rem; flex-wrap: wrap; }
     .menu button { flex: 1 1 9rem; }
 
@@ -97,11 +106,10 @@
       <h1>What is this phone for?</h1>
       <p>Choose where this phone is used tonight. You can change it later.</p>
       <div class="stack">
-        <button type="button" data-role="booking">Booking-in</button>
-        <button type="button" class="secondary" disabled>Stage (not ready yet)</button>
-        <button type="button" class="secondary" disabled>Booking-in and stage (not ready yet)</button>
+        <button type="button" data-role="booking">Booking-in<span class="sub">Scan bands as they arrive</span></button>
+        <button type="button" data-role="stage">Stage<span class="sub">Scan each band as it starts to play</span></button>
+        <button type="button" data-role="both">Booking-in and stage<span class="sub">One phone does both</span></button>
       </div>
-      <p class="hint muted">Stage scanning is still being built.</p>
     </section>
 
     <section id="work" hidden>
@@ -113,7 +121,16 @@
         <button type="button" id="open-search" class="secondary">Search by name</button>
         <button type="button" id="torch" class="secondary" aria-pressed="false" hidden>Torch: off</button>
       </div>
+      <div id="stage-panel" class="stage-panel" hidden>
+        <p><span class="label">Playing now</span><strong id="now-playing">No band</strong></p>
+        <p><span class="label">Next in the queue</span><strong id="next-up">No band waiting</strong></p>
+      </div>
       <p class="queue" id="queue-count"></p>
+
+      <section class="contest" aria-labelledby="contest-heading">
+        <h2 id="contest-heading">Contest: <span id="contest-status"></span></h2>
+        <div class="contest-actions" id="contest-actions"></div>
+      </section>
 
       <div class="menu">
         <button type="button" id="change-role" class="secondary">Change phone role</button>
