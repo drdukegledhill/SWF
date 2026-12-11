@@ -50,7 +50,7 @@ Bands choose where to go next by looking at the public table on a phone or the c
 
 ## Before the session (the coordinator)
 
-1. Clear the trial project of entries from earlier testing, and open the contests being used. (There is no tool for clearing the entries yet; see "Known gaps".)
+1. Clear the trial project of entries from earlier testing with `npm run trial:clear` (see the README). This leaves every contest open with nobody waiting.
 2. Check every steward phone opens the steward page and shows the right contest.
 3. Check the public table and contest screen show the contests as open with no bands waiting.
 4. Write the incident cards and decide roughly when each will be used.
@@ -65,7 +65,7 @@ Explain the purpose, the roles and the rules. Stewards should do exactly what th
 
 ### Round 1: an ordinary evening (30 minutes)
 
-Stewards open booking-in, and bands start touring. No incidents. This shows whether the basic flow works and how long a scan takes.
+Booking-in is already open, so bands start touring straight away. No incidents. This shows whether the basic flow works and how long a scan takes.
 
 Things to watch:
 - How long a booking-in scan takes from the band arriving to the steward looking up, including in poor light.
@@ -132,6 +132,5 @@ Collect the route cards, paper records and notes before anyone leaves. Then ask 
 
 ## Known gaps
 
-- There is no tool yet for clearing out old entries from the trial project before a session.
 - Times written on paper cannot yet be entered afterwards (S12), so the "battery" incident is caught up by scanning late and correcting the times instead.
 - Exports are not built yet. Once they are, the trial should end by downloading them and checking them against the paper records, as the spec asks.

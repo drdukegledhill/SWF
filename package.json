@@ -17,11 +17,12 @@
     "test": "npm run test:unit && npm run test:rules && npm run test:functions",
     "test:unit": "node --test \"tests/unit/**/*.test.js\"",
     "test:rules": "firebase emulators:exec --config firebase.test.json --only firestore --project demo-rules \"node --test tests/rules/*.test.js\"",
-    "test:functions": "firebase emulators:exec --config firebase.test.json --only firestore,functions --project demo-functions \"node --test tests/functions/*.test.js\"",
+    "test:functions": "firebase emulators:exec --config firebase.test.json --only firestore,functions --project demo-functions \"node --test --test-concurrency=1 tests/functions/*.test.js\"",
     "deploy:rules:trial": "npm run test:rules && firebase deploy --only firestore:rules,firestore:indexes --project trial",
     "deploy:trial": "npm test && firebase deploy --only firestore,functions --project trial",
     "trial:public": "node tools/trial-public.js",
-    "trial:seed": "node tools/trial-seed.js"
+    "trial:seed": "node tools/trial-seed.js",
+    "trial:clear": "node tools/clear-entries.js --key ~/.config/swf/swftrial-admin.json --status open"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",

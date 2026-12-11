@@ -101,4 +101,11 @@ The Area organiser is the data controller. Before the event, agree with them:
 
 1. Download every export.
 2. Check the exports against the paper records from each contest.
-3. Delete the entries once the agreed period has passed. Keep the project and its logins if it will be used again next year, and change the passwords before then.
+3. Once the agreed period has passed, clear the project with the live project's service-account key:
+
+   ```bash
+   node tools/clear-entries.js --key ~/.config/swf/live-admin.json --status "not open" --bands
+   ```
+
+   This deletes every entry, the change log and the band list, sets the contests back to not open and resets the public figures to zero. It keeps the logins. It shows what it will delete and asks you to type the project ID first, and it saves a copy of everything it deletes in `~/.config/swf/backups/`. That copy holds real band data, so delete it too once it is no longer needed, along with the service-account key.
+4. Keep the project and its logins if it will be used again next year, and change the passwords before then.

@@ -71,6 +71,8 @@ This runs the rules tests first and deploys nothing if any fail. To deploy the r
 
 `npm run trial:seed` loads the fictional sample bands, opens the 11 contests and creates a steward login per contest plus an admin login. New passwords go to `~/.config/swf/trial-logins.txt`, never into the repository. Existing logins are left alone, so phones stay logged in.
 
+`npm run trial:clear` clears the trial project for a fresh start, for example before a hall trial. It deletes every contest's entries and the change log, and leaves the contests open with the public figures at zero, keeping the bands and the logins. It shows what it will delete and asks you to type the project ID before going ahead, and first saves a copy of everything it deletes in `~/.config/swf/backups/`. The same tool clears the live project each year, with its own key, `--status "not open"` and `--bands` (see `documentation/going-live.md`).
+
 Until the summary function is deployed to the trial project, `npm run trial:public` fills the trial project's public summaries with made-up figures (counts only), and `npm run trial:public -- bump` changes two of them so you can watch a phone update. It needs the trial project's service-account key, from the Firebase console under Project settings, Service accounts, saved as `~/.config/swf/swftrial-admin.json`. Keep that file outside the repository: it gives full access to the trial project.
 
 ### Offline working
