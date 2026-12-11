@@ -2,6 +2,7 @@
   "name": "whit-friday-live-queue",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Live bands-waiting table for the Saddleworth and Oldham Whit Friday Brass Band Contests",
   "type": "module",
   "engines": {

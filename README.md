@@ -7,9 +7,21 @@ The public view shows counts only, never band names or where any band is.
 - Specification: [documentation/spec.md](documentation/spec.md)
 - Decisions and open questions: [documentation/decisions.md](documentation/decisions.md)
 
+- Taking it live: [documentation/going-live.md](documentation/going-live.md)
+- Testing at home: [documentation/testing-at-home.md](documentation/testing-at-home.md)
+- Hall trials: [documentation/testing-hall-trial.md](documentation/testing-hall-trial.md)
+
 Built with static pages on GitHub Pages and Firebase (Firestore and Authentication).
 
 Status: in development for Whit Friday, 21 May 2027.
+
+## How this was built
+
+This project was built by agentic coding. The code, tests and most of the documentation were written by Claude (Anthropic's AI model) working in Claude Code, which reads the project, runs the tests and the Firebase emulators, and checks its own work in a browser. Duke Gledhill set the requirements with the organisers, made the design decisions, reviewed the changes and tested each milestone on real phones. Nothing here was accepted without the automated tests passing, and the security rules tests in particular are the evidence that band-level data stays private, rather than anyone's say-so. Commits carry a `Co-Authored-By` line to show this.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). Anyone may use, change and share the code. The sample band data in `data/sample/` is fictional.
 
 ## Developing
 
@@ -65,9 +77,9 @@ Until the summary function is deployed to the trial project, `npm run trial:publ
 
 The steward page keeps working with no signal (decision D28). Firestore keeps scans on the phone until the server confirms them, and the service worker in `docs/sw.js` keeps a copy of the page, its scripts, the Firebase SDK and the scanner polyfill. The indicator at the top says how many changes are still only on the phone, and the page will not log out while any are waiting.
 
-When you add a script to the steward page, add it to `SHELL_FILES` in `docs/sw.js`. The unit tests follow the page's imports and fail if one is missing.
+When you add a script to the steward page, add it to `SHELL_FILES` in `docs/sw.js`, or phones with no signal will fail to open the page. The unit tests follow the page's imports and fail if one is missing.
 
-To try it on a laptop, open the steward page from the emulators, log in, then use the browser's developer tools to go offline (in Chrome, the Network panel's throttling menu). Scans still work, the indicator counts them, and they send when you go back online. A reload while offline should still open the page. The browser pane in the Claude desktop app cannot register service workers, so test that part in Chrome or on a phone.
+To try it, open the steward page on a phone from the GitHub Pages site with signal and log in, then switch on Airplane Mode. Scans still work, the indicator counts them, the page reopens after a reload, and everything sends when Airplane Mode goes off.
 
 ### Trying the scanner
 
@@ -80,5 +92,3 @@ npm run sample-codes
 Then print `data/sample/qr-codes.html`, or show it on a laptop screen, and scan it with a phone at https://drduke.uk/SWF/scan-test.html. The last two codes on the sheet must be refused.
 
 The emulators use the project ID `demo-whitfriday`, which Firebase treats as a local-only demo project: nothing can reach a real Firebase project, and no login is needed. On phones, testing uses the GitHub Pages build against a separate trial Firebase project, because the camera needs HTTPS.
-
-If the project folder is on a network share, keep `node_modules` on local disk (for example as a symlink), because installing thousands of small files over the network is very slow.
