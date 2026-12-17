@@ -27,16 +27,15 @@ Start your notes with your phone's make and model, its system version if you kno
 | Steward page | https://drduke.uk/SWF/steward.html | Stewards' phones |
 | Change log | https://drduke.uk/SWF/admin.html | The organisers (needs an admin login, so Duke will check this) |
 
-This is roughly what you should see. The bands in these pictures are made up.
-
-<p>
-  <img src="images/public-table.png" alt="The public table: each contest with its number of bands waiting and estimated wait" width="260">
-  <img src="images/contest-screen.png" alt="The contest screen: the same figures in large type on a dark background" width="520">
-</p>
+The pictures below show roughly what you should see. The bands in them are made up.
 
 ## Tests
 
 ### 1. The public table
+
+| The public table | The contest screen |
+| :---: | :---: |
+| <img src="images/public-table.png" alt="The public table: each contest with bands waiting and estimated wait" width="220"> | <img src="images/contest-screen.png" alt="The contest screen in large type" width="420"> |
 
 1. On your second screen, open the public table. It should list all 11 contests, with the number of bands waiting and an estimated wait for each one that is open.
 2. If you have a laptop or tablet, open the contest screen too and turn it landscape. It should be easy to read from across a room.
@@ -44,10 +43,9 @@ This is roughly what you should see. The bands in these pictures are made up.
 
 ### 2. Logging in
 
-<p>
-  <img src="images/steward-login.png" alt="The steward login page" width="240">
-  <img src="images/steward-role.png" alt="Choosing what the phone is for: booking-in, stage, or both" width="240">
-</p>
+| Logging in | Choosing what the phone is for |
+| :---: | :---: |
+| <img src="images/steward-login.png" alt="The steward login page" width="220"> | <img src="images/steward-role.png" alt="Choosing booking-in, stage, or both" width="220"> |
 
 1. On your phone, open the steward page and log in with the email and password you were sent.
 2. Check that the top of the page shows your contest's name.
@@ -56,9 +54,9 @@ This is roughly what you should see. The bands in these pictures are made up.
 
 ### 3. Booking bands in
 
-<p>
-  <img src="images/steward-scanning.png" alt="The steward page after booking a band in: a green confirmation, the camera view, the figures for playing now and bands waiting, and the queue" width="300">
-</p>
+| After booking a band in |
+| :---: |
+| <img src="images/steward-scanning.png" alt="A green confirmation with the band's name and queue number, above the camera view" width="220"> |
 
 1. Tap **Start scanning** and allow the camera when asked.
 2. Scan one band's code from the sheet. The phone should say the band is booked in and give its number in the queue.
@@ -83,6 +81,10 @@ This is roughly what you should see. The bands in these pictures are made up.
 5. Try scanning a band that is already playing or has already finished. The phone should say that nothing has changed.
 
 ### 6. Changing the queue
+
+| The queue |
+| :---: |
+| <img src="images/steward-queue.png" alt="The queue, with the band playing now highlighted and numbered bands waiting" width="220"> |
 
 Tap a band in the queue list to see what you can do with it.
 

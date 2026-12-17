@@ -96,8 +96,9 @@
     .band-row.now { background: var(--brand-purple); color: #ffffff; }
     .band-row.now .row-label { background: var(--brand-gold); color: var(--brand-gold-text); font-size: 0.8rem; text-transform: uppercase; }
     .band-row.now .row-meta { color: var(--bar-muted); }
-    .done summary { cursor: pointer; font-weight: 800; color: var(--heading); min-height: 3rem; display: flex; align-items: center; gap: 0.5rem; }
-    .done summary::before { content: '\25B8'; }
+    .done summary { cursor: pointer; font-weight: 800; color: var(--heading); padding: 0.75rem 0; list-style: none; }
+    .done summary::-webkit-details-marker { display: none; }
+    .done summary::before { content: '\25B8'; display: inline-block; width: 1.2em; }
     .done[open] summary::before { content: '\25BE'; }
     .correct label { display: block; font-weight: 700; margin-top: 0.75rem; }
     .correct input[type=time] {

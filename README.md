@@ -17,17 +17,23 @@ Status: in development for Whit Friday, 21 May 2027.
 
 ## Screenshots
 
-The bands shown are fictional. Steward pages follow the phone's light or dark setting.
+All bands shown are fictional. The steward pages follow the phone's light or dark setting.
 
-<p>
-  <img src="documentation/images/steward-scanning.png" alt="Steward page after booking a band in, with the camera view, figures and queue" width="220">
-  <img src="documentation/images/steward-role.png" alt="Choosing what the steward's phone is for" width="220">
-  <img src="documentation/images/scan-test.png" alt="The scan test page with recent reads" width="220">
-  <img src="documentation/images/public-table.png" alt="The public table embedded in the organisers' Bands Waiting page" width="220">
-</p>
-<p>
-  <img src="documentation/images/contest-screen.png" alt="The contest screen for a TV, showing bands waiting at each contest" width="700">
-</p>
+**On a steward's phone**
+
+| Booking a band in | The queue | Practising with the scan test |
+| :---: | :---: | :---: |
+| <img src="documentation/images/steward-scanning.png" alt="Steward page just after booking a band in, with the camera view and buttons below" width="250"> | <img src="documentation/images/steward-queue.png" alt="The queue, with the band playing now highlighted and numbered bands waiting" width="250"> | <img src="documentation/images/scan-test.png" alt="The scan test page after reading a valid band code" width="250"> |
+
+**For bands and the public**
+
+| Bands Waiting table, inside the organisers' website |
+| :---: |
+| <img src="documentation/images/public-table.png" alt="The public table: each contest with bands waiting and estimated wait" width="250"> |
+
+| Contest screen, for a TV or laptop at each contest |
+| :---: |
+| <img src="documentation/images/contest-screen.png" alt="The contest screen: bands waiting at each contest in large type" width="760"> |
 
 ## How this was built
 
