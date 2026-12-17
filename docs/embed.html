@@ -6,24 +6,28 @@
   <title>Bands waiting</title>
   <style>
     /* Self-contained: shown inside the organisers' WordPress page, whose
-       theme cannot reach in here. Light only, to sit on a light page. */
+       theme cannot reach in here. Light only, to sit on a light page.
+       Colours match the organisers' site (D29): purple text on the same
+       cream as their page background, so the table blends into the page. */
     :root {
-      --text: #111;
-      --muted: #555;
-      --line: #d6d6d6;
-      --head-bg: #f3f3f3;
-      --warn-bg: #fff4d6;
-      --warn-text: #5c3d00;
-      --live: #0d6b2a;
+      --bg: #fbedbf;
+      --text: #3d2552;
+      --muted: #5b4a6a;
+      --line: #e6cf7a;
+      --head-bg: #563670;
+      --head-text: #ffffff;
+      --stale-bg: #ffffff;
+      --stale-text: #563670;
+      --live: #1d5e2e;
       --offline: #8a1010;
       color-scheme: light;
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      font-family: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
       font-size: 17px;
       line-height: 1.35;
       color: var(--text);
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; background: #fff; }
+    html, body { margin: 0; background: var(--bg); }
     body { padding: 0.25rem 0 0.5rem; }
 
     .bar {
@@ -38,7 +42,7 @@
     table { width: 100%; border-collapse: collapse; }
     caption { position: absolute; left: -9999px; }
     th, td { text-align: left; padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
-    thead th { background: var(--head-bg); font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+    thead th { background: var(--head-bg); font-size: 0.85rem; font-weight: 700; color: var(--head-text); }
     tbody th { font-weight: normal; }
     th.num, td.num { text-align: center; width: 4.5rem; }
     th.wait, td.wait { width: 7.5rem; }
@@ -47,8 +51,11 @@
     .count { font-size: 1.6rem; font-weight: 700; line-height: 1.1; }
     td.wait { font-weight: 600; }
     td.inactive { color: var(--muted); font-weight: 600; }
-    tr.stale td, tr.stale th { background: var(--warn-bg); }
-    .stale-note { display: block; font-size: 0.85rem; font-weight: 700; color: var(--warn-text); margin-top: 0.2rem; }
+    /* Stale rows are marked by a symbol and words, not colour alone: an amber
+       tint would vanish against the cream. */
+    tr.stale td, tr.stale th { background: var(--stale-bg); }
+    .stale-note { display: block; font-size: 0.85rem; font-weight: 700; color: var(--stale-text); margin-top: 0.2rem; }
+    .stale-note::before { content: '\26A0\FE0E  '; }
 
     .error { padding: 0.75rem; border: 2px solid var(--offline); color: var(--offline); border-radius: 0.4rem; margin-bottom: 0.5rem; font-weight: 600; }
     .note { font-size: 0.85rem; color: var(--muted); margin: 0.6rem 0 0; }

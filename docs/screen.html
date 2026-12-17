@@ -7,18 +7,20 @@
   <style>
     /* For a TV or laptop at a contest, landscape, read from a distance
        (P5). Dark, high contrast, everything sized to the screen height so
-       all 11 contests fit without scrolling. */
+       all 11 contests fit without scrolling. Night purple with gold
+       figures, after the organisers' site (D29). */
     :root {
-      --bg: #0b0b0b;
+      --bg: #1a1222;
       --text: #ffffff;
-      --muted: #c2c2c2;
-      --line: #333;
-      --warn-bg: #4a3500;
-      --warn-text: #ffd76a;
-      --live: #6fe08f;
+      --muted: #cbbfd8;
+      --line: #3b2d4a;
+      --gold: #f4c322;
+      --stale-bg: #2e2140;
+      --stale-text: #f4c322;
+      --live: #8fe0a4;
       --offline: #ff8f8f;
       color-scheme: dark;
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      font-family: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
       font-size: clamp(14px, 3.1vh, 48px);
       line-height: 1.2;
       color: var(--text);
@@ -27,7 +29,7 @@
     html, body { margin: 0; height: 100%; background: var(--bg); }
     body { display: flex; flex-direction: column; padding: 2vh 3vw; }
 
-    header { display: flex; align-items: baseline; justify-content: space-between; gap: 2rem; margin-bottom: 1.2vh; }
+    header { display: flex; align-items: baseline; justify-content: space-between; gap: 2rem; margin-bottom: 1.2vh; padding-bottom: 0.8vh; border-bottom: 0.5vh solid var(--gold); }
     h1 { font-size: 1.9rem; margin: 0; }
     .meta { display: flex; gap: 1.5rem; align-items: baseline; color: var(--muted); }
     .clock { font-size: 1.6rem; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
@@ -40,12 +42,13 @@
     thead th { color: var(--muted); font-weight: 600; font-size: 0.8rem; padding-bottom: 0.4rem; }
     tbody th { font-weight: 700; }
     .num { text-align: center; width: 18%; }
-    .count { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .count { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--gold); }
     .wait { width: 24%; font-weight: 700; }
     .info { width: 28%; color: var(--muted); font-size: 0.8rem; }
     td.inactive { color: var(--muted); font-weight: 600; }
-    tr.stale td, tr.stale th { background: var(--warn-bg); }
-    .stale-note { display: block; color: var(--warn-text); font-weight: 700; }
+    tr.stale td, tr.stale th { background: var(--stale-bg); }
+    .stale-note { display: block; color: var(--stale-text); font-weight: 700; }
+    .stale-note::before { content: '\26A0\FE0E  '; }
 
     .error { color: var(--offline); font-weight: 700; margin-bottom: 1vh; }
     footer { display: flex; justify-content: space-between; gap: 2rem; color: var(--muted); font-size: 0.75rem; margin-top: 1vh; }
