@@ -1,25 +1,34 @@
 /* Shared base styles. Sans-serif only, high contrast, large touch targets.
    Colours follow the organisers' website (saddleworthwhitfriday.co.uk):
-   purple and gold, with every text pairing at 4.5:1 or better (D29). */
+   purple and gold, with every text pairing at 4.5:1 or better (D29).
+   Pages sit on a soft lilac, with content in white rounded cards (D30). */
 
 :root {
   --brand-purple: #563670;
   --brand-gold: #f4c322;
+  --brand-gold-text: #3d2552;
   --brand-cream: #fbedbf;
-  --bg: #ffffff;
+  --bg: #f6f2fa;
+  --surface: #ffffff;
+  --tint: #e2defd;
   --text: #1f1429;
   --heading: #563670;
   --link: #563670;
   --muted: #5b4a6a;
   --line: #d8d0e0;
+  --field-line: #c9bcd8;
   --accent: #563670;
   --accent-text: #ffffff;
   --bar-bg: #563670;
   --bar-text: #ffffff;
+  --bar-muted: #e2defd;
+  --viewer-bg: #1a1222;
   --ok-bg: #e3f4e6;
   --ok-text: #0d4d1d;
   --bad-bg: #fbe4e4;
   --bad-text: #7a1010;
+  --shadow: 0 1px 2px rgba(31, 20, 41, 0.08), 0 6px 20px rgba(86, 54, 112, 0.08);
+  --radius: 1rem;
   font-family: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
   font-size: 18px;
   line-height: 1.45;
@@ -29,21 +38,27 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #1a1222;
+    --surface: #261b31;
+    --viewer-bg: #0b0710;
+    --tint: #3b2d4a;
     --text: #f4f0f8;
     --heading: #d9c8ef;
     --link: #d9c8ef;
     --muted: #cbbfd8;
     --line: #3b2d4a;
+    --field-line: #6f5f80;
     --accent: #b79be0;
     --accent-text: #1a1222;
     --ok-bg: #12351a;
     --ok-text: #bdf0c7;
     --bad-bg: #401414;
     --bad-text: #ffc9c9;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
   }
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -63,23 +78,87 @@ main {
 }
 
 h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 0.5rem; color: var(--heading); }
-h2 { font-size: 1.2rem; margin: 1.5rem 0 0.5rem; color: var(--heading); }
+h2 { font-size: 1.25rem; margin: 1.5rem 0 0.5rem; color: var(--heading); }
 a { color: var(--link); }
 p { margin: 0 0 0.75rem; }
 .muted { color: var(--muted); }
 
 button {
   font: inherit;
-  font-weight: 600;
-  min-height: 3rem;
+  font-weight: 800;
+  min-height: 3.25rem;
   padding: 0.6rem 1.2rem;
-  border: 0;
-  border-radius: 0.5rem;
+  border: 2px solid transparent;
+  border-radius: 0.85rem;
   background: var(--accent);
   color: var(--accent-text);
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
 }
 button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+button.secondary { background: var(--surface); color: var(--heading); border-color: var(--accent); }
+button.danger { background: var(--surface); color: var(--bad-text); border-color: var(--bad-text); }
+button.link {
+  background: none; border: 0; color: var(--link); text-decoration: underline;
+  font-weight: 700; min-height: 3rem; padding: 0.5rem 0.75rem;
+}
+button[disabled] { opacity: 0.55; cursor: not-allowed; }
+
+/* Icons drawn with CSS masks, so a button keeps its icon when a script
+   changes its words. They take the button's text colour. */
+.icon-qr::before, .icon-search::before, .icon-torch::before,
+.icon-arrive::before, .icon-stage::before, .icon-both::before {
+  content: ''; flex: none; width: 1.3em; height: 1.3em;
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.icon-qr { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7' height='7' rx='1'/%3E%3Crect x='14' y='3' width='7' height='7' rx='1'/%3E%3Crect x='3' y='14' width='7' height='7' rx='1'/%3E%3Cpath d='M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h3v-3'/%3E%3C/svg%3E"); }
+.icon-search { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E"); }
+.icon-torch { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2h8l-1 6H9z'/%3E%3Cpath d='M9 8v12a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2V8'/%3E%3Cpath d='M12 12v3'/%3E%3C/svg%3E"); }
+.icon-arrive { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h13M12 7l5 5-5 5M20 4v16'/%3E%3C/svg%3E"); }
+.icon-stage { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l12-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='18' cy='16' r='3'/%3E%3C/svg%3E"); }
+.icon-both { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 7h10M7 7l3-3M7 7l3 3M17 17H7M17 17l-3-3M17 17l-3 3'/%3E%3C/svg%3E"); }
+
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.1rem 1.2rem;
+}
+
+.pill {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  background: var(--tint);
+  color: var(--heading);
+}
+.pill::first-letter { text-transform: uppercase; }
+
+/* Small tiles of figures, such as bands waiting. The .hero tile is purple
+   with a gold figure. */
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin: 0; }
+.tile {
+  background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 0.8rem 1rem; display: flex; flex-direction: column; gap: 0.2rem; min-width: 0;
+}
+.tile .tile-label, .tile dt {
+  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+}
+.tile .tile-value, .tile dd {
+  margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--heading); overflow-wrap: anywhere;
+}
+.tile.hero { background: var(--brand-purple); }
+.tile.hero .tile-label, .tile.hero dt, .tile.hero .tile-sub { color: var(--bar-muted); }
+.tile.hero .tile-value, .tile.hero dd { color: var(--brand-gold); font-size: 2.2rem; line-height: 1; }
+.tile .tile-sub { font-size: 0.8rem; color: var(--muted); }
+.tile.wide { grid-column: 1 / -1; }
 
 dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1rem; margin: 0; }
 dl.facts dt { color: var(--muted); }
@@ -88,12 +167,40 @@ dl.facts dd { margin: 0; overflow-wrap: anywhere; }
 .status {
   margin-top: 0.75rem;
   padding: 0.75rem 1rem;
-  border-radius: 0.5rem;
-  border: 2px solid currentColor;
+  border-radius: var(--radius);
+  border: 3px solid currentColor;
 }
 .status.ok { background: var(--ok-bg); color: var(--ok-text); }
 .status.bad { background: var(--bad-bg); color: var(--bad-text); }
 .status:empty { display: none; }
+
+/* The camera view: night purple, with gold corners marking where to hold
+   the code. The idle message shows until the camera is running. */
+.viewer {
+  position: relative; width: 100%; aspect-ratio: 4 / 3;
+  background: var(--viewer-bg); border: 1px solid var(--line); border-radius: 1.1rem; overflow: hidden;
+}
+.viewer video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.viewer .frame {
+  position: absolute; inset: 18% 22%; pointer-events: none;
+  --c: var(--brand-gold); --l: 2.1rem; --w: 5px;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) top left / var(--w) var(--l),
+    linear-gradient(var(--c), var(--c)) top right / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) top right / var(--w) var(--l),
+    linear-gradient(var(--c), var(--c)) bottom left / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) bottom left / var(--w) var(--l),
+    linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) bottom right / var(--w) var(--l);
+  background-repeat: no-repeat;
+}
+.viewer .idle {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0.6rem; padding: 1rem 2.5rem; text-align: center; color: var(--bar-muted); font-size: 0.95rem;
+}
+.viewer .idle::before { width: 2.4rem; height: 2.4rem; color: var(--brand-gold); }
+.viewer .idle p { margin: 0; }
 
 footer.copyright {
   text-align: right;
@@ -110,3 +217,13 @@ footer.copyright a { color: inherit; }
   color: var(--bar-text);
   border-bottom: 4px solid var(--brand-gold);
 }
+.topbar .eyebrow {
+  display: block; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--bar-muted);
+}
+.topbar .title { display: block; font-size: 1.45rem; font-weight: 800; line-height: 1.15; }
+.topbar .role-pill {
+  display: inline-block; margin-top: 0.35rem; padding: 0.15rem 0.6rem; border-radius: 999px;
+  background: var(--brand-gold); color: var(--brand-gold-text); font-size: 0.8rem; font-weight: 800;
+}
+.topbar .role-pill:empty { display: none; }

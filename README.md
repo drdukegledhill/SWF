@@ -15,6 +15,20 @@ Built with static pages on GitHub Pages and Firebase (Firestore and Authenticati
 
 Status: in development for Whit Friday, 21 May 2027.
 
+## Screenshots
+
+The bands shown are fictional. Steward pages follow the phone's light or dark setting.
+
+<p>
+  <img src="documentation/images/steward-scanning.png" alt="Steward page after booking a band in, with the camera view, figures and queue" width="220">
+  <img src="documentation/images/steward-role.png" alt="Choosing what the steward's phone is for" width="220">
+  <img src="documentation/images/scan-test.png" alt="The scan test page with recent reads" width="220">
+  <img src="documentation/images/public-table.png" alt="The public table embedded in the organisers' Bands Waiting page" width="220">
+</p>
+<p>
+  <img src="documentation/images/contest-screen.png" alt="The contest screen for a TV, showing bands waiting at each contest" width="700">
+</p>
+
 ## How this was built
 
 This project was built by agentic coding. The code, tests and most of the documentation were written by Claude (Anthropic's AI model) working in Claude Code, which reads the project, runs the tests and the Firebase emulators, and checks its own work in a browser. Duke Gledhill set the requirements with the organisers, made the design decisions, reviewed the changes and tested each milestone on real phones. Nothing here was accepted without the automated tests passing, and the security rules tests in particular are the evidence that band-level data stays private, rather than anyone's say-so. Commits carry a `Co-Authored-By` line to show this.

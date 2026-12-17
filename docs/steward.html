@@ -9,93 +9,118 @@
   <link rel="stylesheet" href="css/base.css">
   <style>
     .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
-      padding: 0.6rem 1rem;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem;
+      padding: 0.9rem 1rem 0.8rem;
     }
-    .topbar .where { font-weight: 700; font-size: 1.15rem; line-height: 1.2; }
-    .topbar .role { display: block; font-weight: 400; font-size: 0.85rem; }
-    .conn { font-size: 0.85rem; font-weight: 600; text-align: right; }
-    .conn::before { content: ''; display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%; background: currentColor; margin-right: 0.35em; }
-    .conn.offline, .conn.offline-pending, .conn.sending { background: #fff3c4; color: #5c3d00; padding: 0.15rem 0.4rem; border-radius: 0.3rem; }
-    .conn.offline::before, .conn.offline-pending::before { border-radius: 0; }
+    .conn {
+      flex: none; display: inline-flex; align-items: center; gap: 0.4em; white-space: nowrap;
+      font-size: 0.8rem; font-weight: 800; padding: 0.3rem 0.65rem; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14); color: #ffffff;
+    }
+    .conn:empty { display: none; }
+    .conn::before { content: ''; width: 0.6em; height: 0.6em; border-radius: 50%; background: #8fe0a4; }
+    .conn.offline, .conn.offline-pending, .conn.sending { background: var(--warn-bg); color: var(--warn-text); }
+    .conn.offline::before, .conn.offline-pending::before, .conn.sending::before { background: currentColor; border-radius: 0; }
 
-    form label { display: block; font-weight: 600; margin: 0.75rem 0 0.25rem; }
+    form label { display: block; font-weight: 700; margin: 0.9rem 0 0.3rem; }
     input[type=email], input[type=password], input[type=search] {
-      font: inherit; width: 100%; min-height: 3rem; padding: 0.5rem 0.75rem;
-      border: 2px solid var(--line); border-radius: 0.5rem; background: var(--bg); color: var(--text);
+      font: inherit; width: 100%; min-height: 3.25rem; padding: 0.5rem 0.85rem;
+      border: 2px solid var(--field-line); border-radius: 0.75rem; background: var(--surface); color: var(--text);
     }
     input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
-    .error-text { color: var(--bad-text); font-weight: 600; min-height: 1.5em; margin-top: 0.5rem; }
+    .error-text { color: var(--bad-text); font-weight: 700; min-height: 1.5em; margin-top: 0.5rem; }
     .stack { display: grid; gap: 0.75rem; }
     .stack button { width: 100%; min-height: 3.5rem; font-size: 1.1rem; }
-    button.secondary { background: transparent; color: var(--text); border: 2px solid var(--line); }
-    button[disabled] { opacity: 0.55; cursor: not-allowed; }
-    .hint { font-size: 0.9rem; }
+    .hint { font-size: 0.9rem; color: var(--muted); }
+    .signin-card h1 { font-size: 1.5rem; }
+    .after-card { text-align: center; color: var(--muted); font-size: 0.9rem; margin-top: 1rem; }
 
-    .result { border: 3px solid currentColor; border-radius: 0.75rem; padding: 0.9rem 1rem; margin: 0 0 1rem; }
+    /* The role choices: white cards with an icon tile. */
+    .choices { display: grid; gap: 0.85rem; margin-top: 1rem; }
+    .choices button {
+      justify-content: flex-start; gap: 1rem; width: 100%; padding: 1rem; text-align: left;
+      background: var(--surface); color: var(--text); border-radius: var(--radius); box-shadow: var(--shadow);
+    }
+    .choices .choice-words { display: flex; flex-direction: column; gap: 0.15rem; }
+    .choices .choice-title { font-size: 1.15rem; font-weight: 800; color: var(--heading); }
+    .choices .sub { font-weight: 400; font-size: 0.9rem; color: var(--muted); }
+    .choices button .icon-box {
+      flex: none; width: 3rem; height: 3rem; border-radius: 0.85rem; background: var(--tint);
+      display: grid; place-items: center; color: var(--heading);
+    }
+    .choices .icon-box::before { width: 1.6rem; height: 1.6rem; }
+
+    .result { border: 3px solid currentColor; border-radius: 1.1rem; padding: 0.9rem 1.1rem; margin: 0 0 1rem; }
     .result.ok { background: var(--ok-bg); color: var(--ok-text); }
     .result.bad { background: var(--bad-bg); color: var(--bad-text); }
     .result.warn, .result.info { background: var(--warn-bg); color: var(--warn-text); }
-    .result-title { font-size: 1.5rem; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 0.5rem; }
+    .result-title { font-size: 1.25rem; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 0.55rem; }
     .result .icon {
-      display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
-      border: 3px solid currentColor; flex: none; font-size: 1.1rem; line-height: 1;
+      display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%;
+      border: 3px solid currentColor; flex: none; font-size: 1rem; line-height: 1;
     }
-    .result-name { font-size: 1.6rem; font-weight: 700; margin: 0.35rem 0 0; line-height: 1.2; }
-    .result-detail { margin: 0.35rem 0 0; font-size: 1.05rem; }
-    .result-actions { display: flex; gap: 0.75rem; margin-top: 0.75rem; flex-wrap: wrap; }
+    .result-name { font-size: 1.55rem; font-weight: 800; margin: 0.3rem 0 0; line-height: 1.15; }
+    .result-detail { margin: 0.3rem 0 0; font-size: 1.05rem; }
+    .result-actions { display: flex; gap: 0.75rem; margin-top: 0.8rem; flex-wrap: wrap; }
     .result-actions button { flex: 1 1 8rem; min-height: 3.25rem; }
-    .result .result-actions button.secondary { color: inherit; border-color: currentColor; }
+    .result .result-actions button.secondary { background: transparent; color: inherit; border-color: currentColor; }
 
-    .viewer { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #000; border-radius: 0.6rem; overflow: hidden; display: none; }
-    .viewer.on { display: block; }
-    .viewer video { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .viewer .frame { position: absolute; inset: 18% 22%; border: 4px solid #fff; border-radius: 0.75rem; box-shadow: 0 0 0 100vmax rgba(0,0,0,0.3); }
-    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 0.75rem 0; }
+    .viewer:not(.on) video, .viewer:not(.on) .frame { display: none; }
+    .viewer.on .idle { display: none; }
+    .viewer.on .frame { box-shadow: 0 0 0 100vmax rgba(26, 18, 34, 0.35); }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 0.85rem 0; }
     .controls button { min-height: 3.5rem; font-size: 1.05rem; }
-    .controls .wide { grid-column: 1 / -1; }
+    .controls .wide { grid-column: 1 / -1; min-height: 3.75rem; font-size: 1.15rem; }
     .controls:has(#torch[hidden]) #open-search { grid-column: 1 / -1; }
-    button[aria-pressed="true"] { outline: 3px solid var(--text); }
-    .queue { font-size: 1.1rem; font-weight: 700; margin: 0.5rem 0; }
-    .stack button .sub { display: block; font-weight: 400; font-size: 0.9rem; }
-    .stage-panel { border: 2px solid var(--line); border-radius: 0.6rem; padding: 0.6rem 0.9rem; margin: 0.5rem 0; }
-    .stage-panel p { margin: 0.25rem 0; }
-    .stage-panel .label { display: block; font-size: 0.85rem; color: var(--muted); }
-    .stage-panel strong { font-size: 1.2rem; }
-    .contest { margin-top: 1.5rem; border-top: 2px solid var(--line); padding-top: 0.5rem; }
-    .contest h2 { margin-top: 0.5rem; }
-    .contest-actions { display: grid; gap: 0.75rem; }
-    .contest-actions button { min-height: 3.25rem; }
-    .queue-section { margin-top: 1.5rem; border-top: 2px solid var(--line); padding-top: 0.5rem; }
-    .queue-section h2 { margin-top: 0.5rem; }
-    .band-list { list-style: none; padding: 0; margin: 0.5rem 0; display: grid; gap: 0.5rem; }
+    button[aria-pressed="true"] { background: var(--brand-gold); color: var(--brand-gold-text); border-color: var(--brand-gold); }
+
+    /* Figures: playing now and next (stage phones), and bands waiting. */
+    .stage-panel:not([hidden]) { display: contents; }
+    .tiles:has(.stage-panel[hidden]) .waiting { grid-column: 1 / -1; }
+    .tile.playing { grid-column: 1 / -1; }
+
+    .queue-section, .done { margin-top: 1.25rem; }
+    .queue-section h2 { margin: 0 0 0.25rem; }
+    .band-list { list-style: none; padding: 0; margin: 0.6rem 0; display: grid; gap: 0.6rem; }
     .band-row {
-      display: grid; grid-template-columns: 4.5rem 1fr; gap: 0 0.75rem; align-items: center; width: 100%;
-      text-align: left; padding: 0.6rem 0.9rem; min-height: 3.5rem;
-      background: transparent; color: var(--text); border: 2px solid var(--line); border-radius: 0.5rem;
+      display: grid; grid-template-columns: auto 1fr; gap: 0 0.85rem; align-items: center; width: 100%;
+      justify-content: stretch; text-align: left; padding: 0.7rem 1rem; min-height: 4rem; font-weight: 400;
+      background: var(--surface); color: var(--text); border: 0; border-radius: 0.9rem; box-shadow: var(--shadow);
     }
-    .done .band-row { grid-template-columns: 6.5rem 1fr; }
-    .row-label { grid-row: span 2; font-weight: 800; font-size: 1.05rem; }
-    .row-name { font-size: 1.1rem; }
-    .row-meta { font-weight: 400; color: var(--muted); font-size: 0.9rem; }
-    .done summary { cursor: pointer; font-weight: 600; min-height: 3rem; display: flex; align-items: center; }
-    .correct label { display: block; font-weight: 600; margin-top: 0.75rem; }
+    .row-label {
+      grid-row: span 2; justify-self: start; min-width: 2.4rem; height: 2.4rem; padding: 0 0.6rem; border-radius: 999px;
+      display: grid; place-items: center; background: var(--tint); color: var(--heading); font-weight: 800; font-size: 0.95rem;
+    }
+    .row-name { font-size: 1.1rem; font-weight: 800; }
+    .row-meta { color: var(--muted); font-size: 0.9rem; }
+    .band-row.now { background: var(--brand-purple); color: #ffffff; }
+    .band-row.now .row-label { background: var(--brand-gold); color: var(--brand-gold-text); font-size: 0.8rem; text-transform: uppercase; }
+    .band-row.now .row-meta { color: var(--bar-muted); }
+    .done summary { cursor: pointer; font-weight: 800; color: var(--heading); min-height: 3rem; display: flex; align-items: center; gap: 0.5rem; }
+    .done summary::before { content: '\25B8'; }
+    .done[open] summary::before { content: '\25BE'; }
+    .correct label { display: block; font-weight: 700; margin-top: 0.75rem; }
     .correct input[type=time] {
       font: inherit; font-size: 1.4rem; min-height: 3.25rem; padding: 0.4rem 0.75rem; margin-top: 0.25rem;
-      border: 2px solid currentColor; border-radius: 0.5rem; background: var(--bg); color: var(--text);
+      border: 2px solid currentColor; border-radius: 0.75rem; background: var(--surface); color: var(--text);
     }
-    .menu { display: flex; gap: 0.75rem; margin-top: 1.5rem; flex-wrap: wrap; }
-    .menu button { flex: 1 1 9rem; }
+
+    .contest { margin-top: 1.25rem; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.85rem; }
+    .card-head h2 { margin: 0; }
+    .contest-actions { display: grid; gap: 0.75rem; }
+    .contest-actions button { min-height: 3.25rem; }
+    .menu { display: flex; justify-content: center; gap: 1.5rem; margin-top: 1rem; flex-wrap: wrap; }
 
     .search-panel { position: fixed; inset: 0; background: var(--bg); padding: 1rem; overflow-y: auto; z-index: 10; }
-    .search-panel .bar { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem; }
+    .search-panel .bar { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.85rem; }
     .search-panel .bar input { flex: 1; }
     .search-hit {
-      display: block; width: 100%; text-align: left; margin: 0 0 0.5rem; padding: 0.75rem 1rem;
-      background: transparent; color: var(--text); border: 2px solid var(--line); border-radius: 0.5rem;
+      display: block; width: 100%; text-align: left; margin: 0 0 0.6rem; padding: 0.8rem 1rem;
+      background: var(--surface); color: var(--text); border: 0; border-radius: 0.9rem; box-shadow: var(--shadow); font-weight: 400;
     }
-    .hit-name { display: block; font-size: 1.15rem; }
-    .hit-meta { display: block; font-weight: 400; color: var(--muted); font-size: 0.9rem; }
+    .hit-name { display: block; font-size: 1.15rem; font-weight: 800; }
+    .hit-meta { display: block; color: var(--muted); font-size: 0.9rem; }
 
     :root { --warn-bg: #fff3c4; --warn-text: #5c3d00; }
     @media (prefers-color-scheme: dark) { :root { --warn-bg: #3d2f00; --warn-text: #ffe08a; } }
@@ -103,48 +128,62 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="where"><span id="contest-name">Whit Friday steward</span><span class="role" id="role-name"></span></div>
+    <div class="where">
+      <span class="eyebrow">Whit Friday steward</span>
+      <span class="title" id="contest-name">Steward</span>
+      <span class="role-pill" id="role-name"></span>
+    </div>
     <div id="conn" class="conn" role="status"></div>
   </header>
 
   <main>
     <section id="signin" hidden>
-      <h1>Steward login</h1>
-      <p>Use the steward email and password the organiser gave you for this phone. You only need to do this once.</p>
-      <form id="signin-form" autocomplete="on">
-        <label for="email">Email</label>
-        <input id="email" type="email" autocomplete="username" required>
-        <label for="password">Password</label>
-        <input id="password" type="password" autocomplete="current-password" required>
-        <p id="signin-error" class="error-text" role="alert"></p>
-        <div class="stack"><button id="signin-button" type="submit">Log in</button></div>
-      </form>
+      <div class="card signin-card">
+        <h1>Steward login</h1>
+        <p>Log in with the steward email and password the organiser gave you. You only need to do this once on this phone.</p>
+        <form id="signin-form" autocomplete="on">
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="username" required>
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" required>
+          <p id="signin-error" class="error-text" role="alert"></p>
+          <div class="stack"><button id="signin-button" type="submit">Log in</button></div>
+        </form>
+      </div>
+      <p class="after-card">Lost your login? Ask the contest organiser.</p>
     </section>
 
     <section id="role" hidden>
       <h1>What is this phone for?</h1>
       <p>Choose where this phone is used tonight. You can change it later.</p>
-      <div class="stack">
-        <button type="button" data-role="booking">Booking-in<span class="sub">Scan bands as they arrive</span></button>
-        <button type="button" data-role="stage">Stage<span class="sub">Scan each band as it starts to play</span></button>
-        <button type="button" data-role="both">Booking-in and stage<span class="sub">One phone does both</span></button>
+      <div class="choices">
+        <button type="button" data-role="booking"><span class="icon-box icon-arrive" aria-hidden="true"></span><span class="choice-words"><span class="choice-title">Booking-in</span><span class="sub">Scan bands as they arrive</span></span></button>
+        <button type="button" data-role="stage"><span class="icon-box icon-stage" aria-hidden="true"></span><span class="choice-words"><span class="choice-title">Stage</span><span class="sub">Scan each band as it starts to play</span></span></button>
+        <button type="button" data-role="both"><span class="icon-box icon-both" aria-hidden="true"></span><span class="choice-words"><span class="choice-title">Booking-in and stage</span><span class="sub">One phone does both</span></span></button>
       </div>
     </section>
 
     <section id="work" hidden>
       <div id="result" class="result" role="status" aria-live="assertive" hidden></div>
 
-      <div id="viewer" class="viewer"><video id="video" playsinline muted></video><div class="frame"></div></div>
+      <div id="viewer" class="viewer">
+        <video id="video" playsinline muted></video>
+        <div class="frame"></div>
+        <div class="idle icon-qr"><p>Press <strong>Start scanning</strong>, then hold the band's code inside the gold corners.</p></div>
+      </div>
       <div class="controls">
-        <button type="button" id="camera" class="wide">Start camera</button>
-        <button type="button" id="open-search" class="secondary">Search by name</button>
-        <button type="button" id="torch" class="secondary" aria-pressed="false" hidden>Torch: off</button>
+        <button type="button" id="camera" class="wide icon-qr">Start scanning</button>
+        <button type="button" id="open-search" class="secondary icon-search">Search by name</button>
+        <button type="button" id="torch" class="secondary icon-torch" aria-pressed="false" hidden>Torch: off</button>
       </div>
-      <div id="stage-panel" class="stage-panel" hidden>
-        <p><span class="label">Playing now</span><strong id="now-playing">No band</strong></p>
-        <p><span class="label">Next in the queue</span><strong id="next-up">No band waiting</strong></p>
+
+      <div class="tiles">
+        <div id="stage-panel" class="stage-panel" hidden>
+          <div class="tile playing"><span class="tile-label">Playing now</span><span class="tile-value" id="now-playing">No band</span></div>
+          <div class="tile"><span class="tile-label">Next in the queue</span><span class="tile-value" id="next-up">No band waiting</span></div>
+        </div>
+        <div class="tile hero waiting"><span class="tile-label">Waiting</span><span class="tile-value" id="queue-count">0</span><span class="tile-sub" id="queue-words">bands in the queue</span></div>
       </div>
-      <p class="queue" id="queue-count"></p>
 
       <section class="queue-section" aria-labelledby="queue-heading">
         <h2 id="queue-heading">Queue</h2>
@@ -157,14 +196,17 @@
         </details>
       </section>
 
-      <section class="contest" aria-labelledby="contest-heading">
-        <h2 id="contest-heading">Contest: <span id="contest-status"></span></h2>
+      <section class="card contest" aria-labelledby="contest-heading">
+        <div class="card-head">
+          <h2 id="contest-heading">Contest</h2>
+          <span class="pill" id="contest-status"></span>
+        </div>
         <div class="contest-actions" id="contest-actions"></div>
       </section>
 
       <div class="menu">
-        <button type="button" id="change-role" class="secondary">Change phone role</button>
-        <button type="button" id="sign-out" class="secondary">Log out</button>
+        <button type="button" id="change-role" class="link">Change phone role</button>
+        <button type="button" id="sign-out" class="link">Log out</button>
       </div>
 
       <div id="search" class="search-panel" hidden>
@@ -178,9 +220,11 @@
     </section>
 
     <section id="problem" hidden>
-      <h1>Something needs fixing</h1>
-      <p id="problem-text"></p>
-      <div class="stack"><button type="button" id="problem-sign-out" class="secondary">Log out</button></div>
+      <div class="card">
+        <h1>Something needs fixing</h1>
+        <p id="problem-text"></p>
+        <div class="stack"><button type="button" id="problem-sign-out" class="secondary">Log out</button></div>
+      </div>
     </section>
   </main>
   <footer class="copyright">&copy; <a href="https://drduke.uk">Duke Gledhill</a> 2026</footer>

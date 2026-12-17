@@ -496,8 +496,8 @@ function askContestStatus(status, question, label) {
 function renderContest() {
   const status = state.contest?.status ?? 'not open';
   $('contest-status').textContent = CONTEST_WORDS[status] ?? status;
-  const button = (label, onClick, secondary = true) => {
-    const b = el('button', { type: 'button', textContent: label, className: secondary ? 'secondary' : '' });
+  const button = (label, onClick, secondary = true, danger = false) => {
+    const b = el('button', { type: 'button', textContent: label, className: danger ? 'danger' : secondary ? 'secondary' : '' });
     b.addEventListener('click', onClick);
     return b;
   };
@@ -505,7 +505,7 @@ function renderContest() {
   if (status === 'not open') actions.push(button('Open booking-in', () => askContestStatus('open', 'Open booking-in?', 'Open booking-in'), false));
   if (status === 'open') actions.push(button('Close booking-in', () => askContestStatus('closed', 'Close booking-in?', 'Close booking-in')));
   if (status === 'closed') actions.push(button('Reopen booking-in', () => askContestStatus('open', 'Reopen booking-in?', 'Reopen booking-in')));
-  if (status === 'open' || status === 'closed') actions.push(button('End of contest', () => askContestStatus('ended', 'End the contest?', 'End the contest')));
+  if (status === 'open' || status === 'closed') actions.push(button('End of contest', () => askContestStatus('ended', 'End the contest?', 'End the contest'), true, true));
   if (status === 'ended') actions.push(button('Reopen the contest', () => askContestStatus('closed', 'Reopen the contest?', 'Reopen the contest')));
   $('contest-actions').replaceChildren(...actions);
 }
@@ -519,10 +519,10 @@ async function startCamera() {
   try {
     state.scanner = await startScanner($('video'), handleScan);
     $('viewer').classList.add('on');
-    btn.textContent = 'Stop camera';
+    btn.textContent = 'Stop scanning';
     $('torch').hidden = !state.scanner.torchAvailable;
   } catch (err) {
-    btn.textContent = 'Start camera';
+    btn.textContent = 'Start scanning';
     showResult({
       kind: 'bad',
       title: 'The camera did not start',
@@ -539,7 +539,7 @@ function stopCamera() {
   state.scanner = null;
   state.torchOn = false;
   $('viewer').classList.remove('on');
-  $('camera').textContent = 'Start camera';
+  $('camera').textContent = 'Start scanning';
   $('torch').hidden = true;
   $('torch').textContent = 'Torch: off';
   $('torch').setAttribute('aria-pressed', 'false');
@@ -586,7 +586,8 @@ function closeSearch() {
 
 function renderQueue() {
   const order = waitingOrder(state.entries);
-  $('queue-count').textContent = order.length === 1 ? '1 band waiting here' : `${order.length} bands waiting here`;
+  $('queue-count').textContent = String(order.length);
+  $('queue-words').textContent = order.length === 1 ? 'band in the queue' : 'bands in the queue';
 
   const playing = playingNow(state.entries);
   $('now-playing').textContent = playing.length
@@ -597,8 +598,8 @@ function renderQueue() {
   if (!$('search').hidden) renderSearch();
 }
 
-function bandButton(bandId, label, meta) {
-  const b = el('button', { type: 'button', className: 'band-row' },
+function bandButton(bandId, label, meta, now = false) {
+  const b = el('button', { type: 'button', className: now ? 'band-row now' : 'band-row' },
     el('span', { className: 'row-label', textContent: label }),
     el('span', { className: 'row-name', textContent: bandName(bandId) }),
     el('span', { className: 'row-meta', textContent: meta }));
@@ -608,7 +609,7 @@ function bandButton(bandId, label, meta) {
 
 function renderQueueList(order, playing) {
   const current = [
-    ...playing.map((id) => bandButton(id, 'Playing', `from ${timeText(eventMs(state.entries[id], 'started'))}`)),
+    ...playing.map((id) => bandButton(id, 'Playing', `from ${timeText(eventMs(state.entries[id], 'started'))}`, true)),
     ...order.map((id, i) => bandButton(id, String(i + 1), `booked in ${timeText(eventMs(state.entries[id], 'checkedIn'))}`)),
   ];
   $('queue-list').replaceChildren(...current);

@@ -27,6 +27,13 @@ Start your notes with your phone's make and model, its system version if you kno
 | Steward page | https://drduke.uk/SWF/steward.html | Stewards' phones |
 | Change log | https://drduke.uk/SWF/admin.html | The organisers (needs an admin login, so Duke will check this) |
 
+This is roughly what you should see. The bands in these pictures are made up.
+
+<p>
+  <img src="images/public-table.png" alt="The public table: each contest with its number of bands waiting and estimated wait" width="260">
+  <img src="images/contest-screen.png" alt="The contest screen: the same figures in large type on a dark background" width="520">
+</p>
+
 ## Tests
 
 ### 1. The public table
@@ -37,6 +44,11 @@ Start your notes with your phone's make and model, its system version if you kno
 
 ### 2. Logging in
 
+<p>
+  <img src="images/steward-login.png" alt="The steward login page" width="240">
+  <img src="images/steward-role.png" alt="Choosing what the phone is for: booking-in, stage, or both" width="240">
+</p>
+
 1. On your phone, open the steward page and log in with the email and password you were sent.
 2. Check that the top of the page shows your contest's name.
 3. When it asks what the phone is for, choose **Booking-in and stage**. This lets one phone run a whole contest on its own.
@@ -44,7 +56,11 @@ Start your notes with your phone's make and model, its system version if you kno
 
 ### 3. Booking bands in
 
-1. Tap **Start camera** and allow the camera when asked.
+<p>
+  <img src="images/steward-scanning.png" alt="The steward page after booking a band in: a green confirmation, the camera view, the figures for playing now and bands waiting, and the queue" width="300">
+</p>
+
+1. Tap **Start scanning** and allow the camera when asked.
 2. Scan one band's code from the sheet. The phone should say the band is booked in and give its number in the queue.
 3. Book in two more bands. Each should get the next number.
 4. Watch the public table on your other screen. Within a few seconds, your contest should show 3 bands waiting.

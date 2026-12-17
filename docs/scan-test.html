@@ -7,68 +7,59 @@
   <title>Scan test · Whit Friday Live Queue</title>
   <link rel="stylesheet" href="css/base.css">
   <style>
-    .viewer {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      background: #000;
-      border-radius: 0.5rem;
-      overflow: hidden;
-      margin: 0.75rem 0;
-    }
-    .viewer video { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .viewer .frame {
-      position: absolute;
-      inset: 18% 22%;
-      border: 4px solid #fff;
-      border-radius: 0.75rem;
-      box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.35);
-      pointer-events: none;
-    }
-    .viewer .idle {
-      position: absolute; inset: 0;
-      display: grid; place-items: center;
-      color: #fff; padding: 1rem; text-align: center;
-    }
-    .controls { display: flex; gap: 0.75rem; flex-wrap: wrap; }
-    .controls button { flex: 1 1 10rem; }
-    button.secondary { background: transparent; color: var(--text); border: 2px solid var(--line); }
-    button[aria-pressed="true"] { outline: 3px solid var(--text); }
-    .read { font-size: 1.15rem; }
-    .read strong { display: block; font-size: 2rem; letter-spacing: 0.04em; }
-    ol.log { padding-left: 1.4rem; margin: 0; }
-    ol.log li { margin: 0.2rem 0; overflow-wrap: anywhere; }
+    .topbar { padding: 0.9rem 1rem 0.8rem; }
+    .viewer { margin-bottom: 0.85rem; }
+    .controls { display: grid; gap: 0.75rem; }
+    .controls button { min-height: 3.5rem; font-size: 1.05rem; }
+    #start { min-height: 3.75rem; font-size: 1.15rem; }
+    button[aria-pressed="true"] { background: var(--brand-gold); color: var(--brand-gold-text); border-color: var(--brand-gold); }
+    .read span { display: block; }
+    .read strong { display: block; font-size: 1.8rem; letter-spacing: 0.04em; }
+    ol.log { list-style: none; padding: 0.2rem 1.1rem; margin: 0; }
+    ol.log:empty { display: none; }
+    ol.log li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+    ol.log li:last-child { border-bottom: 0; }
+    ol.log .code { font-weight: 800; letter-spacing: 0.03em; }
+    ol.log .when { display: block; font-weight: 400; font-size: 0.8rem; color: var(--muted); letter-spacing: 0; }
+    ol.log .ok { color: var(--ok-text); font-weight: 800; white-space: nowrap; }
+    ol.log .bad { color: var(--bad-text); font-weight: 800; white-space: nowrap; }
+    .log-empty { color: var(--muted); }
+    ol.log:not(:empty) + .log-empty { display: none; }
+    .back { display: inline-block; margin-top: 1.25rem; font-weight: 700; }
   </style>
 </head>
 <body>
+  <header class="topbar">
+    <span class="eyebrow">Whit Friday steward</span>
+    <span class="title">Scan test</span>
+    <span class="role-pill">Practice only, nothing is saved</span>
+  </header>
   <main>
-    <h1>Scan test</h1>
-    <p class="muted">A test of the camera and QR reading only. Nothing is saved, and no band data is used.</p>
-
     <div class="viewer">
       <video id="video" playsinline muted></video>
       <div class="frame" hidden id="frame"></div>
-      <div class="idle" id="idle"><p>Press <em>Start scanning</em>, then hold a sample code inside the frame.</p></div>
+      <div class="idle icon-qr" id="idle"><p>Press <strong>Start scanning</strong>, then hold a sample code inside the gold corners.</p></div>
     </div>
 
     <div class="controls">
-      <button type="button" id="start">Start scanning</button>
-      <button type="button" id="torch" class="secondary" aria-pressed="false" disabled>Torch: off</button>
+      <button type="button" id="start" class="icon-qr">Start scanning</button>
+      <button type="button" id="torch" class="secondary icon-torch" aria-pressed="false" disabled>Torch: off</button>
     </div>
 
     <div id="result" class="status read" role="status" aria-live="assertive"></div>
 
-    <h2>This test</h2>
-    <dl class="facts">
-      <dt>QR reader</dt><dd id="kind">Not started</dd>
-      <dt>Torch</dt><dd id="torch-state">Not started</dd>
-      <dt>First read after</dt><dd id="first-read">Not yet</dd>
-      <dt>Codes read</dt><dd id="count">0</dd>
+    <h2>How it went</h2>
+    <dl class="tiles">
+      <div class="tile"><dt>QR reader</dt><dd id="kind">Not started</dd></div>
+      <div class="tile"><dt>Torch</dt><dd id="torch-state">Not started</dd></div>
+      <div class="tile"><dt>First read after</dt><dd id="first-read">Not yet</dd></div>
+      <div class="tile hero"><dt>Codes read</dt><dd id="count">0</dd></div>
     </dl>
 
     <h2>Recent reads</h2>
-    <ol class="log" id="log" reversed></ol>
-    <p><a href="./">Back to the device check</a></p>
+    <ol class="log card" id="log" reversed></ol>
+    <p class="log-empty">No codes read yet.</p>
+    <a class="back" href="./">Back to the device check</a>
   </main>
   <footer class="copyright">&copy; <a href="https://drduke.uk">Duke Gledhill</a> 2026</footer>
 
@@ -103,7 +94,17 @@
       result.append(label, value);
 
       const li = document.createElement('li');
-      li.textContent = `${new Date().toLocaleTimeString('en-GB')}  ${id ? `${id} (valid)` : `${text} (refused)`}`;
+      const code = document.createElement('span');
+      code.className = 'code';
+      code.textContent = id ?? (text.length > 24 ? `${text.slice(0, 24)}…` : text);
+      const when = document.createElement('span');
+      when.className = 'when';
+      when.textContent = new Date().toLocaleTimeString('en-GB');
+      code.append(when);
+      const verdict = document.createElement('span');
+      verdict.className = id ? 'ok' : 'bad';
+      verdict.textContent = id ? '✓ Valid' : '✕ Refused';
+      li.append(code, verdict);
       $('log').prepend(li);
       while ($('log').children.length > 8) $('log').lastElementChild.remove();
 
