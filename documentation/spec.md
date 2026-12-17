@@ -57,6 +57,8 @@ One app, four views, each limited to the data its users need.
 | Steward | `steward.html` | 1 or 2 volunteers per contest | Their own contest's queue, in playing order, with band names | Own or supplied phone |
 | Admin | `admin.html` | Area organiser | Everything, across all contests | Laptop |
 
+All views share the organisers' website colours (purple and gold, with cream behind the public table), in sans-serif type with every text pairing at 4.5:1 contrast or better (D29).
+
 ## How the night works
 
 Bands pre-register online as now. The admin imports the list and emails each band its QR code, which can be shown on a phone or printed; spare labels sit at every booking-in desk.
